@@ -1,0 +1,14 @@
+<h1>Register</h1>
+
+<form method="POST">
+	<label for="name">Name:</label>
+	<input style="border-width: 1px" type="text" id="name" name="name" required><br><br>
+
+	<label for="email">Email:</label>
+	<input style="border-width: 1px" type="email" id="email" name="email" required><br><br>
+
+	<label for="password">Password:</label>
+	<input style="border-width: 1px" type="password" id="password" name="password" required minlength="8"><br><br>
+
+	<input style="border-width: 1px" type="submit" value="Submit">
+</form>

@@ -1,3 +1,6 @@
+<script>
+	import '../layout.css';
+</script>
 <h1>Login</h1>
 
 <form method="POST">

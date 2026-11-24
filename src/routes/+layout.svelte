@@ -1,6 +1,7 @@
 <script>
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
+	import Logo from '#lib/assets/logo.svg';
 
 	let { children } = $props();
 </script>
@@ -9,4 +10,18 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
+<header class="bg-slate-900 text-white p-4 shadow-md">
+    <nav class="max-w-6xl mx-auto flex justify-between items-center">
+        <a href="/" class="inline-flex items-center justify-center p-2.5 rounded-xl transition">
+			<img src={Logo} alt="Logo" class="max-w-full" /></a>
+        <div class="flex gap-4">
+            <a href="/login" class="hover:text-blue-400 px-4 py-2">Prisijungti</a>
+            <a href="/register" class="hover:bg-blue-500 bg-blue-600 px-4 py-2 rounded-lg">Registruotis</a>
+        </div>
+    </nav>
+</header>
+
+
+<main>
 {@render children()}
+</main>

@@ -1,8 +1,10 @@
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
-
 <script>
   let { data } = $props();
 </script>
 
 <p>{data.status}</p>
+
+<h1 style="color: blue;">Welcome to Pojutis</h1>
+<h1 style="color: red;">Welcome to Pojutis</h1>
+<h1 style="color: green;">Welcome to Pojutis</h1>
+<h1 style="color: yellow;">Welcome to Pojutis</h1>

@@ -1,6 +1,9 @@
 <script>
+    import { getZodiac } from '#lib/zodiac.js';
 	import '../layout.css';
     let {data} = $props();
+
+    const dob = $derived(data.user.DOB ? new Date(data.user.DOB) : null);
 </script>
 
 
@@ -10,7 +13,10 @@
     <h1 class="text-2xl mt-2 mb-6">Sveiki, {data.user.name}!</h1>
     <ul class="list-disc list-inside">
         <li class="px-6"> El. paštas: {data.user.email}</li>
-        <li class="px-6"> Gimimo Data: {data.user.dobDate}</li>
+        {#if dob}
+        <li class="px-6"> Gimimo Data: {dob.toISOString().slice(0,10)}</li>
+        <li class="px-6"> Jūsų zodiako ženklas: {getZodiac(dob)}</li>
+        {/if}
     </ul> 
 </div>
 

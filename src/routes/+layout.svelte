@@ -29,6 +29,13 @@
 </header>
 
 
-<main>
+<main class ="stars flex-1 text-white">
 {@render children()}
 </main>
+
+
+    <footer class="bg-slate-900 text-slate-300 p-6">
+        <div class="max-w-6xl mx-auto flex   justify-center items-center gap-4">
+            <p class="text-sm text-center">&copy; {new Date().getFullYear()} Šeštasis pojūtis.</p>
+        </div>
+    </footer>

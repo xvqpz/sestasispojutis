@@ -3,7 +3,7 @@
 </script>
 <h1>Register</h1>
 
-<form method="POST">
+<form method="POST" class="card">
 	<label for="name">Name:</label>
 	<input style="border-width: 1px" type="text" id="name" name="name" required><br><br>
 

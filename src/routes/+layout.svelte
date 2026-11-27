@@ -14,11 +14,11 @@
     <nav class="max-w-6xl mx-auto flex justify-between items-center">
         <a href="/" class="inline-flex items-center justify-center p-2.5 rounded-xl transition">
 			<img src={Logo} alt="Logo" class="max-w-full" /></a>
-        <div class="flex gap-4">
+        <div class="flex items-center gap-4">
         {#if data.user}
 	        <a href="/profile" class="hover:text-blue-400 px-4 py-2">Profilis</a>
 	    <form method="POST" action="/logout">
-		    <button type="submit" class="hover:text-blue-400 px-4 py-2">Atsijungti</button>
+		    <button type="submit" class="hover:text-blue-400 px-4 py-2 cursor-pointer">Atsijungti</button>
 	    </form>
         {:else}
             <a href="/login" class="hover:text-blue-400 px-4 py-2">Prisijungti</a>

@@ -4,7 +4,7 @@
 </script>
 <h1>Login</h1>
 
-<form method="POST">
+<form method="POST" class="card">
 	{#if form?.error}
 	<p class="text-red-400 text-sm mb-4">{form.error}</p>
 	{/if}

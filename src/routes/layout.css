@@ -15,19 +15,21 @@
     background-size: 200px 200px, 300px 300px, 250px 250px, 350px 350px;
 }
 
-  form[method="POST"] {
+form.card {
     @apply max-w-md mx-auto mt-10 p-6 bg-slate-900 rounded-xl flex flex-col gap-1 text-white;
-  }
+}
+
 
   /*input*/
-  form[method="POST"] input[type="text"],
-  form[method="POST"] input[type="email"],
-  form[method="POST"] input[type="password"] {
+ form.card input[type="text"],
+form.card input[type="email"],
+form.card input[type="password"] {
     @apply w-full p-2.5 rounded-lg bg-slate-700 border border-slate-600 focus:border-white focus:outline-none;
-  }
+}
 
   /*button*/
-  form[method="POST"] input[type="submit"] {
+form.card input[type="submit"] {
     @apply w-full bg-purple-900 hover:bg-purple-800 text-white font-bold py-2.5 px-4 rounded-lg cursor-pointer mt-2;
-  }
+}
+
 }

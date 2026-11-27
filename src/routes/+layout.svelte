@@ -3,7 +3,7 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import Logo from '#lib/assets/logo.svg';
 
-	let { children } = $props();
+	let { children, data } = $props();
 </script>
 
 <svelte:head>
@@ -15,8 +15,15 @@
         <a href="/" class="inline-flex items-center justify-center p-2.5 rounded-xl transition">
 			<img src={Logo} alt="Logo" class="max-w-full" /></a>
         <div class="flex gap-4">
+        {#if data.user}
+	        <a href="/profile" class="hover:text-blue-400 px-4 py-2">Profilis</a>
+	    <form method="POST" action="/logout">
+		    <button type="submit" class="hover:text-blue-400 px-4 py-2">Atsijungti</button>
+	    </form>
+        {:else}
             <a href="/login" class="hover:text-blue-400 px-4 py-2">Prisijungti</a>
             <a href="/register" class="hover:bg-blue-500 bg-blue-600 px-4 py-2 rounded-lg">Registruotis</a>
+        {/if}
         </div>
     </nav>
 </header>

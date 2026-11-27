@@ -1,10 +1,11 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import argon2 from 'argon2';
 import { db } from '#lib/server/db.js';
+import { randomBytes, createHash } from 'node:crypto'
 
 export const actions = {
     // @ts-ignore
-    default:async ({request}) => {
+    default:async ({request, cookies}) => {
         const data = await request.formData();
         const email = data.get('email')?.toString().trim().toLowerCase();
         const password = data.get('password')?.toString();
@@ -25,6 +26,23 @@ export const actions = {
         }
 
         console.log('logged in');
+        const token = randomBytes(32).toString('hex');
+        const tokenHash = createHash('sha256').update(token).digest('hex');
+
+        await db.collection('sessions').insertOne({
+            tokenHash,
+            userId: user._id,
+            expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7)
+        });
+
+        cookies.set('session', token, {
+            path: '/',
+            httpOnly: true,
+            sameSite: 'lax',
+            secure : true,
+            maxAge : 60 * 60 * 24 * 7
+        });
+
         redirect(303, '/');
     }
 }

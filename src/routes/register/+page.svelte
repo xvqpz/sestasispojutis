@@ -13,5 +13,8 @@
 	<label for="password">Password:</label>
 	<input style="border-width: 1px" type="password" id="password" name="password" required minlength="8"><br><br>
 
+	<label for="DOB">Date of Birth:</label>
+	<input style="border-width: 1px" type="date" id="DOB" name="DOB" required max={new Date().toISOString().split('T')[0]} min="1900-01-01"><br><br>
+
 	<input style="border-width: 1px" type="submit" value="Submit">
 </form>

@@ -9,13 +9,28 @@ export const actions = {
 		const name = data.get('name')?.toString().trim();
 		const email = data.get('email')?.toString().trim().toLowerCase();
         const password = data.get('password')?.toString();
+        const DOB = data.get('DOB')?.toString();
 
-        if (!name || !email || !password){
+        if (!name || !email || !password || !DOB){
             return fail(400, {error: 'Visi laukai privalomi', name, email});
         }
 
         if (password.length < 8){
             return fail(400, {error: 'Slaptazodis per trumpas', name, email})
+        }
+
+        if(!DOB || !/^\d{4}-\d{2}-\d{2}$/.test(DOB)){
+            return fail(400, {error: 'Neteisinga gimimo data', name, email})
+        }
+        const dobDate = new Date(DOB + 'T00:00:00Z');
+
+        if (
+            isNaN(dobDate) || 
+            dobDate > new Date() || 
+            dobDate.toISOString().slice(0,10) !== DOB ||
+            dobDate < new Date('1900-01-01T00:00:00Z'))
+            {
+            return fail(400, {error: 'Neteisinga gimimo data',name, email});
         }
 
         const passwordHash = await argon2.hash(password, { type: argon2.argon2id })
@@ -25,6 +40,7 @@ export const actions = {
                 name,
                 email,
                 passwordHash,
+                DOB: dobDate,
                 createdAt: new Date()
             });
         } catch (err) {

@@ -1,9 +1,13 @@
 <script>
 	import '../layout.css';
+	let {form} =$props();
 </script>
 <h1>Register</h1>
 
 <form method="POST" class="card">
+	{#if form?.error}
+	<p class="text-red-400 text-sm mb-4">{form.error}</p>
+	{/if}
 	<label for="name">Name:</label>
 	<input style="border-width: 1px" type="text" id="name" name="name" required><br><br>
 

@@ -4,6 +4,12 @@ import { MONGODB_URI } from "$app/env/private";
 const client = new MongoClient(MONGODB_URI);
 export const db = client.db("mydb");
 
+try {
+    await db.collection('users').createIndex({ email: 1 }, { unique: true });
+} catch (err) {
+    console.error('Could not create unique email index (duplicates already in users?):', err.message);
+}
+
 export async function connectToMongoDB() {
   try {
     await client.connect();

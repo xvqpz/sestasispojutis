@@ -1,3 +1,9 @@
+/* TINKLAPIO SPALVU PALETE */
+/* #d6a4ff  Cia yra Hero teksto spalva*/
+/* #292437 Vietoj juodos naudojame */
+/* #F8F5F0 Vietoj baltos naudojame */
+/* #73608E Naudojame rasytame tekste pvz poste */
+
 @import 'tailwindcss';
 @layer base {
 
@@ -6,7 +12,7 @@
   }
 
   .stars {
-    background-color: #01020c;
+    background-color: #10002B;
     background-image:
         radial-gradient(1px 1px at 20px 30px, #fff, transparent),
         radial-gradient(1.5px 1.5px at 90px 80px, #fff, transparent),
@@ -15,9 +21,17 @@
     background-size: 200px 200px, 300px 300px, 250px 250px, 350px 350px;
 }
 
-form.card {
+
+  .minitext{
+  @apply block text-xs text-[#73608E] mb-3
+  }
+
+  .infocard {
+    @apply bg-[#F8F5F0] text-[#292437] rounded-xl px-10 py-8 flex flex-col md:flex-row justify-between gap-6 shadow-[0_10px_30px_rgba(0,0,0,0.3)] ;
+  }
+    form.card {
     @apply max-w-md mx-auto mt-10 p-6 bg-slate-900 rounded-xl flex flex-col gap-1 text-white;
-}
+  }
 
 
   /*input*/
@@ -32,6 +46,4 @@ form.card input[type="date"] {
 form.card input[type="submit"] {
     @apply w-full bg-purple-900 hover:bg-purple-800 text-white font-bold py-2.5 px-4 rounded-lg cursor-pointer mt-2;
 }
-
-
 }

@@ -4,13 +4,14 @@
   import { uniqueSigns } from '#lib/zodiac.js';
   let { data } = $props();
   //is profilio paimta
-  const dob = $derived(data.user.DOB ? new Date(data.user.DOB) : null);
+  const dob = $derived(data.user?.DOB ? new Date(data.user.DOB) : null);
 
   // cia dabar placeholderiai
-  let moonPhase = {
-    title: 'DELČIA',
-    content: 'Laukite nemalonumu'};
-
+const moonPhase= $derived(
+  data.moon ?? {title: 'NEŽINOMA', content: 'Debesys pamaišė orakuluj'}
+)
+const prevIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 7) % 8 : null);
+const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1) % 8 : null)
     let dailySign = $derived({ //derived tam kad jei netycia zmogus pakeicia savo gimimo data tai zodiakas irgi kartu pasikeistu
     date: new Date().toISOString().slice(0, 10),
     sign: dob ? getZodiac(dob) : 'AVINAS', //jei neprisijunges matys avino zodiaka
@@ -34,7 +35,7 @@
 <p>{data.status}</p>
 
 
-<div class="max-w-6xl mx auto  px-8 pb-16">
+<div class="max-w-6xl mx-auto  px-8 pb-16">
 
 
 
@@ -71,11 +72,27 @@
         <h2 class="font-['Cormorant_SC'] text-4xl font-normal tracking-wide text-[#292437]">
           {moonPhase.title}</h2>
       </div>  
+{#if moonPhase.index !== undefined}
+
+  <div class="flex items-center gap-4 shrink-0">
+    <div class="w-20 h-20 rounded-full overflow-hidden blur-xs ">
+      <img src="/moon/Phase-{prevIndex}.jpg" alt="" class="w-full h-full object-cover scale-110">
+    </div>
+
+    <div class="w-35 h-35 rounded-full overflow-hidden ">
+      <img src="/moon/Phase-{moonPhase.index}.jpg" alt={moonPhase.title} class="w-full h-full object-cover scale-110">
+    </div>
+
+    <div class="w-20 h-20 rounded-full overflow-hidden blur-xs ">
+      <img src="/moon/Phase-{nextIndex}.jpg" alt="" class="w-full h-full object-cover scale-110  ">
+    </div>
+  </div>
+
+{/if}
       <div>
         <p class="font-[DM+Sans] text-[#73608E] text-xl md:text-right max-w-40">{moonPhase.content}</p>
       </div>
     </div>
-
 
     <!-- Zodiako ženklo kortelė -->
     <div class="infocard items-start min-h-30">

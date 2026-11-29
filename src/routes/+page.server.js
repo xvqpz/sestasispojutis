@@ -1,6 +1,51 @@
 import { db } from "#lib/server/db.js";
+import { createServerHotChannel } from "vite";
+
+
+
+const phases =[
+    ['JAUNATIS', 'Ateitis tik paaiškės'],
+    ['AUGANTIS PJAUTUVAS', 'Kišenės pilnos išminties'],
+    ['PIRMASIS KETVIRTIS', 'Jau matosi jūsų šlovė'],
+    ['AUGANTIS MĖNULIS', 'Visi artėjame prie to kas mum lemta'],
+    ['PILNATIS', 'Emocijos šiandien garsios'],
+    ['DYLANTIS MĖNULIS', 'Laikas dėkoti ir paleisti'],
+    ['PASKUTINIS KETVIRTIS', 'Užbaikite pradėtus darbus'],
+    ['DYLANTIS PJAUTUVAS', 'Ilsėkitės ir ruoškitės naujom kelionėm']
+];
+     //pakeiskit vardus jei ka, as bbz kaip jie istikro vadinasi
+
+let cache = {date: '', value: null};
+
+async function getMoonPhase(){
+  const today = new Date().toISOString().slice(0,10);
+  if (cache.date === today && cache.value) return cache.value;
+
+  try{
+    const res = await fetch(
+      `https://api.met.no/weatherapi/sunrise/3.0/moon?lat=54.8985&lon=23.9036&date=${today}`,
+      { headers:{ 'User-Agent': 'sestasispojutis/1.0 schrodingus@proton.mail'}}
+    );
+    if (!res.ok) throw new Error('HTTP ${res.status}');
+
+    const json = await res.json();
+    const raw = json.properties.moonphase;
+    const degrees = typeof raw === 'number' ? raw : raw.value;
+    const index = Math.floor((degrees + 22.5) /45 ) % 8;
+    const [title,content] = phases[index];
+
+    cache = {date:today, value: {title, content, degrees, index}};
+    return cache.value;
+  } catch (err){
+    console.error('Menulis ni bum bum', err.message);
+    return null;
+  }
+}
 
 export async function load() {
   await db.command({ ping: 1 });
-  return { status: "Connected to MongoDB" };
+  const moon = await getMoonPhase();
+  return { status: "Connected to MongoDB" , moon};
+
 }
+

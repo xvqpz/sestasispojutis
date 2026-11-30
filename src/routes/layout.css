@@ -26,6 +26,9 @@
   @apply block text-xs text-[#73608E] mb-3
   }
 
+  .signheader{
+    @apply font-['Cormorant_SC'] text-4xl font-normal tracking-wide text-[#292437] md:mt-2 md:mb-2;
+  }
   .infocard {
     @apply bg-[#F8F5F0] text-[#292437] rounded-xl px-10 py-8 flex flex-col md:flex-row justify-between gap-6 shadow-[0_10px_30px_rgba(0,0,0,0.3)] ;
   }

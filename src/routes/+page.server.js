@@ -4,14 +4,14 @@ import { createServerHotChannel } from "vite";
 
 
 const phases =[
-    ['JAUNATIS', 'Ateitis tik paaiškės'],
-    ['AUGANTIS PJAUTUVAS', 'Kišenės pilnos išminties'],
-    ['PIRMASIS KETVIRTIS', 'Jau matosi jūsų šlovė'],
-    ['AUGANTIS MĖNULIS', 'Visi artėjame prie to kas mum lemta'],
-    ['PILNATIS', 'Emocijos šiandien garsios'],
-    ['DYLANTIS MĖNULIS', 'Laikas dėkoti ir paleisti'],
-    ['PASKUTINIS KETVIRTIS', 'Užbaikite pradėtus darbus'],
-    ['DYLANTIS PJAUTUVAS', 'Ilsėkitės ir ruoškitės naujom kelionėm']
+    ['Jaunatis', 'Nauja pradžia, įsiklausykite į savo vidinį balsą ir nebijokite svajoti'],
+    ['Augantis pjautuvas', 'Nesidrovėkite dalintis savo mintimis, skirkite laiko sau'],
+    ['Pirmasis ketvirtis', 'Būkite drąsūs ir atviri savo jausmams'],
+    ['Augantis priešpilnis', 'Tikėkite savo jėgomis, prisiminkite kokį kelią nuėjote'],
+    ['Pilnatis', 'Neišsigąskite pajautę savo jėgą ir emocijų antplūdį'],
+    ['Dylanti delčia', 'Paskambinkite senam draugui, ištaisykite praeities klaidas'],
+    ['Trečiasis ketvirtis', 'Užbaikite pradėtus darbus, paleiskite tai kas nereikalinga'],
+    ['Dylantis pjautuvas', 'Leiskite sau pailsėti, įsiklausykite į gamtos ritmus']
 ];
      //pakeiskit vardus jei ka, as bbz kaip jie istikro vadinasi
 

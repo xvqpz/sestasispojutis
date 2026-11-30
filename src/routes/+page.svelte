@@ -6,9 +6,9 @@
   //is profilio paimta
   const dob = $derived(data.user?.DOB ? new Date(data.user.DOB) : null);
 
-  // cia dabar placeholderiai
+
 const moonPhase= $derived(
-  data.moon ?? {title: 'NEŽINOMA', content: 'Debesys pamaišė orakuluj'}
+  data.moon ?? {title: 'NEŽINOMA', content: 'Debesys pamaišė orakului'}
 )
 const prevIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 7) % 8 : null);
 const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1) % 8 : null)
@@ -44,7 +44,7 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
     <img 
     src={Ratas}
     alt="Zodiako zenklu ratas" 
-    class="absolute w-125 h-125 object-contain blur-[6px] pointer-events-none" />  
+    class="absolute w-125 h-125 object-contain blur-[6px] pointer-events-none select-none" />  
     <!-- //https://notchtools.com/css-text-glow-generator Nuostabus tinklapis! -->
     <h1 class="relative font-['Explora',cursive] text-7xl md:text-[7.5rem] font-bold leading-[1.1] text-[#d6a4ff] drop-shadow-[0_0_20px_rgba(182,102,255,0.4)]">
       Atrask savo<br />šeštąjį pojūtį.
@@ -67,7 +67,7 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
     
     <!-- menulio faze -->
     <div class="infocard items-center">
-      <div class="card-left">
+      <div class="flex flex-col self-start">
         <span class="minitext">Šiandienos mėnulio fazė</span>
         <h2 class="font-['Cormorant_SC'] text-4xl font-normal tracking-wide text-[#292437]">
           {moonPhase.title}</h2>
@@ -75,15 +75,15 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
 {#if moonPhase.index !== undefined}
 
   <div class="flex items-center gap-4 shrink-0">
-    <div class="w-20 h-20 rounded-full overflow-hidden blur-xs ">
+    <div class="w-20 h-20 rounded-full overflow-hidden blur-xs pointer-events-none select-none">
       <img src="/moon/Phase-{prevIndex}.jpg" alt="" class="w-full h-full object-cover scale-110">
     </div>
 
-    <div class="w-35 h-35 rounded-full overflow-hidden ">
+    <div class="w-35 h-35 rounded-full overflow-hidden pointer-events-none select-none">
       <img src="/moon/Phase-{moonPhase.index}.jpg" alt={moonPhase.title} class="w-full h-full object-cover scale-110">
     </div>
 
-    <div class="w-20 h-20 rounded-full overflow-hidden blur-xs ">
+    <div class="w-20 h-20 rounded-full overflow-hidden blur-xs pointer-events-none select-none">
       <img src="/moon/Phase-{nextIndex}.jpg" alt="" class="w-full h-full object-cover scale-110  ">
     </div>
   </div>
@@ -113,7 +113,7 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
      
     <div class="infocard items-start min-h-20">
 
-      <form class="flex flex-col md:flex-row items-center gap-4 text-color-[#292437]">
+      <form class="flex flex-col md:flex-row items-start md:items-center gap-4 text-color-[#292437]">
       <p class = "flex flex-col items-left">
         <label for="zodiako-zenklas" class="text-sm font-medium text-[#73608E]">Pasirinkite savo zodiako ženklą:</label>
         <select id="zodiako-zenklas" name="zodiako-zenklas" class ="text-[#292437] font-[DM+Sans]">

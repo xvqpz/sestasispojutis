@@ -38,8 +38,9 @@
         >
         <div class="flex items-center gap-4">
             <!-- NUORODOS MATOMOS VISADA NET JEI NERA PRISIJUNGTA -->
-            <a href="/" class="hover:text-[#d6a4ff] px-4 py-2">Zodiako ženklai</a
+            <a href="/signs" class="hover:text-[#d6a4ff] px-4 py-2">Zodiako ženklai</a
             >
+            <a href="/secrets" class="hover:text-[#d6a4ff] px-4 py-2">Orakulo paslaptys</a>
 
             <!-- NUORODOS MATOMOS TIK PRISIJUNGUS -->
             {#if data.user}

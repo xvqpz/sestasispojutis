@@ -6,7 +6,7 @@
     let { children, data } = $props();
     let audio = $state();
     let paused = $state(false);
-    let volume = $state(0.4);
+    let volume = $state(0);
     let lastVolume = 0.4;
 
     let isOpen = $state(false);
@@ -84,7 +84,13 @@
                         >
                             Profilis
                         </a>
+                        {#if data.user.name == "admin"}    
 
+                            <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-[#292437] hover:bg-gray-100" href="/admin">
+                            Admin panel
+                            </a>
+
+                        {/if}
                         <form method="POST" action="/logout">
                             <button
                             type="submit"

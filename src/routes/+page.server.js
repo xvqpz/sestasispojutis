@@ -1,4 +1,5 @@
 import { db } from "#lib/server/db.js";
+import { getZodiac } from '#lib/zodiac.js';
 import { createServerHotChannel } from "vite";
 
 
@@ -42,10 +43,28 @@ async function getMoonPhase(){
   }
 }
 
-export async function load() {
-  await db.command({ ping: 1 });
-  const moon = await getMoonPhase();
-  return { status: "Connected to MongoDB" , moon};
+async function getDailyMessage(user) {
 
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Vilnius' });
+  const sign = user?.DOB ? getZodiac(new Date(user.DOB)) : 'Avinas';
+
+  const doc = await db.collection('messages').findOne(
+    { zodiac: sign, date: new Date(today) },
+    {
+      sort: { createdAt: -1 },
+      collation: { locale: 'lt', strength: 2 }
+    }
+  );
+
+  return { today, dailyMessage: doc?.about ?? null };
 }
 
+export async function load({ parent }) {
+  const { user } = await parent();
+
+  await db.command({ ping: 1 });
+  const moon = await getMoonPhase();
+  const { today, dailyMessage } = await getDailyMessage(user);
+
+  return { status: "Connected to MongoDB", moon, today, dailyMessage };
+}

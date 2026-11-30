@@ -1,9 +1,7 @@
 <script>
-    import { getZodiac } from '#lib/zodiac.js';
 	import '../layout.css';
     let {data} = $props();
 
-    const dob = $derived(data.user.DOB ? new Date(data.user.DOB) : null);
 </script>
   
 
@@ -13,22 +11,26 @@
 <div class="max-w-6xl mx-auto  px-8 pb-16">
 
   <section class="flex flex-col gap-6 scroll-mt-8">
-  
+  {#if data.mine}
     <div class="infocard">
         <div class="flex flex-col self-start">
-            <span class="minitext">Jūsų zodiako ženklas</span>
-            <h2 class="signheader"> Vėžys</h2>
-            <p class="font-[DM+Sans] text-[#73608E] text-xl md:mt-2">Turi dvi žnyples...</p>
+            <span class="minitext">Jūsų zodiako ženklas - {data.date}</span>
+            <h2 class="signheader"> {data.mine.name}</h2>
+            <p class="font-[DM+Sans] text-[#73608E] text-xl md:mt-2">{data.mine.description}</p>
+        </div>
+    </div>
+  {/if}
+        <div class="infocard">
+            <div class="flex flex-col self-start gap-6">
+            {#each data.others as s (s.name)}
+            <div>            
+                <h2 class="signheader"> {s.name}</h2>
+            <p class="font-[DM+Sans] text-[#73608E] text-xl md:mt-2">{s.description}</p>
+            </div>
+            {/each}
 
-            <h2 class="signheader"> Ožiaragis</h2>
-            <p class="font-[DM+Sans] text-[#73608E] text-xl md:mt-2">Turi du ragus...Turi du ragus...Turi du ragus...Turi du ragus...Turi du ragus...Turi du ragus...Turi du ragus...Turi du ragus...</p>
-
-            <h2 class="signheader"> Kitas ženklas</h2>
-            <p class="font-[DM+Sans] text-[#73608E] text-xl md:mt-2">Pats nuostabiausias</p>
 
         </div>
-
-
   </div>
   
   </section>

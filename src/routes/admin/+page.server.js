@@ -1,4 +1,5 @@
 import { fail } from '@sveltejs/kit';
+import { ObjectId } from 'mongodb';
 import { db } from '#lib/server/db';
 
 const zodiacs = [
@@ -7,7 +8,7 @@ const zodiacs = [
 ];
 
 export const actions = {
-	default: async ({ request }) => {
+	save: async ({ request }) => {
 		const data = await request.formData();
 		const zodiac = data.get('zodiac')?.toString();
 		const about = data.get('about')?.toString().trim() ?? '';
@@ -25,6 +26,7 @@ export const actions = {
 				zodiac,
 				about,
 				date: date ? new Date(date) : null,
+				status: 'draft',
 				createdAt: new Date()
 			});
 		} catch (err) {
@@ -32,6 +34,75 @@ export const actions = {
 			return fail(500, { error: 'Nepavyko išsaugoti. Bandykite vėliau.' });
 		}
 
-		return { success: true };
-	}
+		return { saved: true };
+	},
+
+publish: async () => {
+
+	const res = await db.collection('messages').updateMany(
+		{status: 'draft'},
+		{$set: { status: 'published', publishedAt: new Date() } }
+	);
+	return {published: res.modifiedCount};
+},
+
+remove: async({request}) => {
+	const id = (await request.formData()).get('id')?.toString();
+	if( !id || !ObjectId.isValid(id)) return fail(400, {error: 'Neteisingas ID'});
+
+	await db.collection('messages').deleteOne({ _id: new ObjectId(id)});
+        return { removed: true };
+},
+
 };
+
+export async function load({ url }){
+	const todayStr = new Date().toLocaleDateString('en-CA', {timeZone: 'Europe/Vilnius'});
+
+	const param = url.searchParams.get('date');
+	let selected=todayStr;
+	if (param && /^\d{4}-\d{2}-\d{2}$/.test(param)){
+		const d = new Date(param + 'T00:00:00Z');
+		if (!isNaN(d) && d.toISOString().slice(0,10) === param) selected = param;
+	}
+
+	const day= new Date(selected + 'T00:00:00Z');
+
+	const docs = await db
+		.collection('messages')
+		.find({date:day, status: { $ne: "draft"}})
+		.sort({createdAt: -1} )
+		.toArray();
+
+	const shift = (days) => {
+		const d = new Date(day)
+		d.setUTCDate(d.getUTCDate() +days);
+		return d.toISOString().slice(0,10);
+	};
+
+	const drafts = await db
+		.collection('messages')
+		.find({ status: 'draft'})
+		.sort({createdAt: -1} )
+		.toArray();
+
+	return{
+		selected,
+		isToday: selected === todayStr,
+		prev: shift(-1),
+		next: shift(1),
+		messages: docs.map((d) => ({
+			id: d._id.toString(),
+			zodiac: d.zodiac,
+			about: d.about,
+			status: d.status ?? 'published'
+		})),
+		drafts: drafts.map((d) => ({
+			id: d._id.toString(),
+			zodiac: d.zodiac,
+			about: d.about,
+			date: d.date ? d.date.toISOString().slice(0,10) :null 
+		}))
+	};
+
+	};

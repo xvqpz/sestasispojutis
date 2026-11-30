@@ -1,7 +1,8 @@
 <script>
 	import '../layout.css';
 	import { enhance } from '$app/forms';
-	let { form } = $props();
+	import { goto } from '$app/navigation'
+	let { form, data } = $props();
 
 	const zodiacs = [
 		'Avinas', 'Jautis', 'Dvyniai', 'Vėžys', 'Liūtas', 'Mergelė',
@@ -9,7 +10,9 @@
 	];
 </script>
 
-<form method="POST" class="card" use:enhance>
+
+<div class= "max-w-6xl mx-auto p-6 grid gap-20 md:grid-cols-2 items-start">
+<form method="POST" action="?/save" class="card w-full max-w-none mx-0 mt-0" use:enhance>
 	{#if form?.error}
 		<p class="text-red-400 text-sm mb-4">{form.error}</p>
 	{/if}
@@ -34,3 +37,98 @@
 
 	<input style="border-width: 1px" type="submit" value="Submit">
 </form>
+
+<section class =" bg-slate-900 rounded-xl p-6 text-white">
+<div class="mb-6 pb-6 border-b border-slate-700">
+        <div class="flex items-center justify-between gap-3 mb-3">
+            <h2 class="text-xl">Eilė ({data.drafts.length})</h2>
+
+            {#if data.drafts.length > 0}
+                <form
+                    method="POST"
+                    action="?/publish"
+                    use:enhance
+                    onsubmit={(e) => {
+                        if (!confirm(`Paskelbti ${data.drafts.length} prognozes?`)) e.preventDefault();
+                    }}
+                >
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-sm cursor-pointer">
+                        Paskelbti viską
+                    </button>
+                </form>
+            {/if}
+        </div>
+
+        {#if form?.published !== undefined}
+            <p class="text-green-400 text-sm mb-3">Paskelbta: {form.published}</p>
+        {/if}
+
+        {#if data.drafts.length === 0}
+            <p class="text-slate-400 text-sm">Eilė tuščia.</p>
+        {:else}
+            <ul class="flex flex-col gap-2">
+                {#each data.drafts as d (d.id)}
+                    <li class="bg-slate-800 rounded-lg p-3 flex items-start gap-3">
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-purple-300">
+                                {d.zodiac}
+                                <span class="text-slate-400 text-xs font-normal">{d.date ?? 'be datos'}</span>
+                            </h3>
+                            <p class="text-slate-200 text-sm whitespace-pre-wrap">{d.about}</p>
+                        </div>
+                        <form method="POST" action="?/remove" use:enhance>
+                            <input type="hidden" name="id" value={d.id} />
+                            <button type="submit" aria-label="Ištrinti" class="text-slate-400 hover:text-red-400 cursor-pointer">✕</button>
+                        </form>
+                    </li>
+                {/each}
+            </ul>
+        {/if}
+
+	</div>
+	<div class ="flex flex-wrap items-center gap-3 mb-4">
+
+		<a href="?date={data.prev}" aria-label="Ankstesne diena" class= "px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700">{data.prev}</a>
+
+		<input
+			type="date"
+			value={data.selected}
+			onchange={(e) =>{
+				const v = e.currentTarget.value;
+				if (v) goto(`?date=${v}`, {keepFocus: true,noScroll: true});
+			}}
+		class= "px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700"/>
+
+		<a href="?date={data.next}" aria-label="Ankstesne diena" class= "px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700">{data.next}</a>
+
+		{#if !data.isToday}
+		 <a href="?" class="shrink-0 whitespace-nowrap  px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-sm">Šiandien</a>
+		{/if}
+	</div>
+	<h2 class="text-xl mb-4">
+		{data.isToday ? 'Šiandienos' : data.selected} prognozės
+	</h2>
+	{#if data.messages.length === 0}
+        <p class="text-slate-400">Šiai dienai prognozių nėra.</p>
+	{:else}
+	<ul class= "flex flex-col gap-3">
+		{#each data.messages as p (p.id)}
+		<li class="bg-slate-800 rounded-lg p-4 flex items-start gap-3">
+			<div class="flex-1">
+			<h3 class="font-bold text-purple-700" > {p.zodiac} </h3>
+			<p class="text-slate-200 whitespace-pre-wrap">{p.about}</p>
+		</div>
+		<form method="POST" action="?/remove" use:enhance={({cancel}) => {if (!confirm('Ištrinti paskelbtą prognozę?')) cancel(); }}>
+		<input type="hidden" name="id" value={p.id} />
+		<button type="submit" aria-label="Istrinti" class ="text-slate-400 hover:text-red-400 cursor-pointer">X</button>
+		</form>
+		</li>
+	{/each}
+	</ul>
+	{/if}
+
+
+
+</section>
+
+</div>

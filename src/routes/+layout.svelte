@@ -6,7 +6,7 @@
     let { children, data } = $props();
     let audio = $state();
     let paused = $state(false);
-    let volume = $state(0);
+    let volume = $state(0.4);
     let lastVolume = 0.4;
 
     let isOpen = $state(false);
@@ -21,7 +21,7 @@
     }
 </script>
 
-<audio src="/sestasispojutis.wav" loop bind:this={audio} bind:paused bind:volume
+<audio src="/sestasispojutis.mp3" loop bind:this={audio} bind:paused bind:volume
 ></audio>
 
 <svelte:head>

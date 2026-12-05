@@ -1,5 +1,4 @@
 import { db } from "#lib/server/db.js";
-import { getZodiac } from '#lib/zodiac.js';
 import { createServerHotChannel } from "vite";
 
 
@@ -46,10 +45,11 @@ async function getMoonPhase(){
 async function getDailyMessage(user) {
 
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Vilnius' });
-  const sign = user?.DOB ? getZodiac(new Date(user.DOB)) : 'Avinas';
+  const sign = user?.zodiac ?? 'Avinas';
+
 
   const doc = await db.collection('messages').findOne(
-    { zodiac: sign, date: new Date(today) },
+    { zodiac: sign, date: new Date(today), status: 'published' },
     {
       sort: { createdAt: -1 },
       collation: { locale: 'lt', strength: 2 }

@@ -12,11 +12,13 @@ const moonPhase= $derived(
 )
 const prevIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 7) % 8 : null);
 const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1) % 8 : null)
-    let dailySign = $derived({ //derived tam kad jei netycia zmogus pakeicia savo gimimo data tai zodiakas irgi kartu pasikeistu
+
+  let dailySign = $derived({
     date: data.today,
-    sign: dob ? getZodiac(dob) : 'AVINAS', //jei neprisijunges matys avino zodiaka
+    sign: data.user?.zodiac ?? 'AVINAS', // jei neprisijunges matys avino zodiaka
     content: data.dailyMessage ?? 'Orakulas dar svarsto.'
   });
+
   import Ratas from '#lib/assets/ratas.svg';
 
   // butu gerai atskirti js ir pagrindini html i atskirus failus

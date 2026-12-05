@@ -1,5 +1,5 @@
 import { db } from '#lib/server/db.js';
-import { getZodiac } from '#lib/zodiac.js';
+
 
 
 const zodiacs = [
@@ -28,12 +28,11 @@ export async function load ({locals}){
 
     }));
 
-        const dob = locals.user?.DOB ? new Date(locals.user.DOB) : null;
-        const mine = dob ? getZodiac(dob) : null;
+    const mine = locals.user?.zodiac ?? null;
 
     return {
         date: todayStr,
         mine: list.find((s) => s.name === mine) ?? null,
         others: list.filter((s) => s.name !== mine)
     };
-}
+} 

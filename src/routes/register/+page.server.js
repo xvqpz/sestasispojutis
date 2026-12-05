@@ -1,6 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import argon2 from 'argon2';
 import { db } from '#lib/server/db.js';
+import { getZodiac } from '#lib/zodiac.js';
 
 export const actions = {
     // @ts-ignore
@@ -35,12 +36,14 @@ export const actions = {
 
         const passwordHash = await argon2.hash(password, { type: argon2.argon2id })
 
+        const zodiac = getZodiac(dobDate);
+
         try {
             await db.collection('users').insertOne({
                 name,
                 email,
                 passwordHash,
-                DOB: dobDate,
+                zodiac,
                 createdAt: new Date()
             });
         } catch (err) {

@@ -105,7 +105,7 @@
 			value={data.selected}
 			onchange={(e) =>{
 				const v = e.currentTarget.value;
-				if (v) goto(`?date=${v}`, {keepFocus: true,noScroll: true});
+				if (v) goto(`?date=${v}`, { reset: false });
 			}}
 		class= "px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700"/>
 

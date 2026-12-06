@@ -16,7 +16,7 @@
         <div class="flex flex-col self-start">
             <span class="minitext">Jūsų zodiako ženklas - {data.date}</span>
             <h2 class="signheader"> {data.mine.name}</h2>
-            <p class="font-[DM+Sans] text-[#73608E] text-xl md:mt-2">{data.mine.description}</p>
+            <p class="font-[DM+Sans] text-[#73608E] text-xl md:mt-2 wrap-anywhere">{data.mine.description}</p>
         </div>
     </div>
   {/if}
@@ -25,7 +25,7 @@
             {#each data.others as s (s.name)}
             <div>            
                 <h2 class="signheader"> {s.name}</h2>
-            <p class="font-[DM+Sans] text-[#73608E] text-xl md:mt-2">{s.description}</p>
+            <p class="font-[DM+Sans] text-[#73608E] text-xl md:mt-2 wrap-anywhere">{s.description}</p>
             </div>
             {/each}
 

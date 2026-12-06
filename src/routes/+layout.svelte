@@ -28,7 +28,7 @@
     <link rel="icon" href={favicon} />
 </svelte:head>
 
-<header class="bg-[#10002B] text-[#F8F5F0] p-4 shadow-md">
+<header class="bg-[#10002B] text-[#F8F5F0] p-4 shadow-md print:hidden">
     <nav class="max-w-6xl mx-auto flex justify-between items-center">
         <a
             href="/"
@@ -232,7 +232,7 @@
     {@render children()}
 </main>
 
-<footer class="bg-slate-900 text-slate-300 p-6">
+<footer class="bg-slate-900 text-slate-300 p-6 print:hidden">
     <div class="max-w-6xl mx-auto flex justify-center items-center gap-4">
         <p class="text-sm text-center">
             &copy; {new Date().getFullYear()} Šeštasis pojūtis.

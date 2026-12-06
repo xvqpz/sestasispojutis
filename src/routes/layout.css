@@ -65,3 +65,20 @@ form.card input[type="submit"] {
     @apply w-full bg-purple-900 hover:bg-purple-800 text-white font-bold py-2.5 px-4 rounded-lg cursor-pointer mt-2;
 }
 }
+
+.report td:nth-child(-n+3) { white-space: nowrap; }
+
+@page { size: A4; margin: 2cm; }
+@media print { body { background: white !important; } }
+
+@layer components {
+	.report-table { @apply w-full border-collapse mb-4 text-left; }
+	.report-table th { @apply border border-gray-400 bg-gray-100 px-2 py-1; }
+	.report-table td { @apply border border-gray-400 px-2 py-1 align-top; }
+	.report-table tr { @apply break-inside-avoid; }
+
+  .report {
+		@apply bg-white text-black max-w-[210mm] mx-auto my-8 p-[2cm] rounded text-[11pt];
+		@apply print:m-0 print:p-0 print:max-w-none print:rounded-none;
+	}
+}

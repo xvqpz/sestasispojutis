@@ -12,6 +12,7 @@
 
 
 <div class= "max-w-6xl mx-auto p-6 grid gap-20 md:grid-cols-2 items-start">
+<div class="flex flex-col gap-4">
 <form method="POST" action="?/save" class="card w-full max-w-none mx-0 mt-0" use:enhance>
 	{#if form?.error}
 		<p class="text-red-400 text-sm mb-4">{form.error}</p>
@@ -37,6 +38,15 @@
 
 	<input style="border-width: 1px" type="submit" value="Submit">
 </form>
+	<button
+		type="submit"
+		onclick={() => goto('/admin/report')}
+		class="self-center  bg-[#d6a4ff] hover:bg-[#e6d6f7] text-[#292437] px-7 py-3.5 rounded text-sm font-medium transition duration-200 hover:-translate-y-0.5 cursor-pointer">
+
+		Ataskaita spausdinimui
+	</button>
+</div>
+
 
 <section class =" bg-slate-900 rounded-xl p-6 text-white">
 <div class="mb-6 pb-6 border-b border-slate-700">
@@ -116,7 +126,7 @@
 		<li class="bg-slate-800 rounded-lg p-4 flex items-start gap-3">
 			<div class="flex-1">
 			<h3 class="font-bold text-purple-700" > {p.zodiac} </h3>
-			<p class="text-slate-200 whitespace-pre-wrap">{p.about}</p>
+			<p class="text-slate-200 whitespace-pre-wrap wrap-anywhere">{p.about}</p>
 		</div>
 		<form method="POST" action="?/remove" use:enhance={({cancel}) => {if (!confirm('Ištrinti paskelbtą prognozę?')) cancel(); }}>
 		<input type="hidden" name="id" value={p.id} />

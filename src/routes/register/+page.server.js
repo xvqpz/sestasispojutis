@@ -44,6 +44,7 @@ export const actions = {
                 email,
                 passwordHash,
                 zodiac,
+                role: 'user',
                 createdAt: new Date()
             });
         } catch (err) {

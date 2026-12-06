@@ -1,4 +1,4 @@
-import { fail } from '@sveltejs/kit';
+import { error, fail } from '@sveltejs/kit';
 import { ObjectId } from 'mongodb';
 import { db } from '#lib/server/db';
 
@@ -7,8 +7,14 @@ const zodiacs = [
 	'Svarstyklės', 'Skorpionas', 'Šaulys', 'Ožiaragis', 'Vandenis', 'Žuvys'
 ];
 
+
+function requireAdmin(locals){
+	if (locals.user?.role !== 'admin') error(403, 'Prieiga draudžiama'); //tiesiog checkas kad useris neturintis admin roles negaletu ateit
+}
+
 export const actions = {
-	save: async ({ request }) => {
+	save: async ({ request, locals }) => {
+		requireAdmin(locals)
 		const data = await request.formData();
 		const zodiac = data.get('zodiac')?.toString();
 		const about = data.get('about')?.toString().trim() ?? '';
@@ -37,8 +43,8 @@ export const actions = {
 		return { saved: true };
 	},
 
-publish: async () => {
-
+publish: async ({locals}) => {
+	requireAdmin(locals);
 	const res = await db.collection('messages').updateMany(
 		{status: 'draft'},
 		{$set: { status: 'published', publishedAt: new Date() } }
@@ -46,7 +52,8 @@ publish: async () => {
 	return {published: res.modifiedCount};
 },
 
-remove: async({request}) => {
+remove: async({request, locals}) => {
+	requireAdmin(locals);
 	const id = (await request.formData()).get('id')?.toString();
 	if( !id || !ObjectId.isValid(id)) return fail(400, {error: 'Neteisingas ID'});
 
@@ -56,7 +63,8 @@ remove: async({request}) => {
 
 };
 
-export async function load({ url }){
+export async function load({ url, locals }){
+	requireAdmin(locals);
 	const todayStr = new Date().toLocaleDateString('en-CA', {timeZone: 'Europe/Vilnius'});
 
 	const param = url.searchParams.get('date');

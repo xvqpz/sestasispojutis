@@ -13,7 +13,7 @@ export async function load({ locals, url }) {
 
     const param = url.searchParams.get('date');
     let selected = todayStr;
-    if (param && /^\d{4}-\d{2}-\d{2}$/.test(param)) {
+    if (param && /^\d{4}-\d{2}-\d{2}$/.test(param) && param <= todayStr) {
         const d = new Date(param + 'T00:00:00Z');
         if (!isNaN(d) && d.toISOString().slice(0, 10) === param) selected = param;
     }
@@ -35,7 +35,9 @@ export async function load({ locals, url }) {
                 description: d.about,
                 up: d.upvoters?.length ?? 0,
                 down: d.downvoters?.length ?? 0,
-                myVote: d.upvoters?.includes(uid) ? 'up' : d.downvoters?.includes(uid) ? 'down' : null
+                myVote: d.upvoters?.some((v) => String(v) === uid) ? 'up'
+                      : d.downvoters?.some((v) => String(v) === uid) ? 'down' : null  
+                       
             });
         }
     }
@@ -63,18 +65,18 @@ export async function load({ locals, url }) {
 export const actions = {
     vote: async ({ request, locals }) => {
         if (!locals.user) return fail(401);
-
+       
         const form = await request.formData();
         const id = form.get('id');
         const value = form.get('value'); // 'up' or 'down'
         if (!ObjectId.isValid(id) || !['up', 'down'].includes(value)) return fail(400);
 
-        const uid = String(locals.user._id);
+        const uid = locals.user._id;
         const add = value === 'up' ? 'upvoters' : 'downvoters';
         const remove = value === 'up' ? 'downvoters' : 'upvoters';
 
         await db.collection('messages').updateOne(
-            { _id: new ObjectId(id) },
+            { _id: new ObjectId(id), status: 'published' },
             { $addToSet: { [add]: uid }, $pull: { [remove]: uid } }
         );
     }

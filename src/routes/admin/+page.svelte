@@ -141,4 +141,40 @@
 
 </section>
 
+<section class="md:col-span-2 bg-slate-900 rounded-xl p-6 text-white">
+	<h2 class="text-xl mb-4">Vartotojai ({data.users.length})</h2>
+
+	{#if form?.roleError}
+		<p class="text-red-400 text-sm mb-3">{form.roleError}</p>
+	{/if}
+	{#if form?.roleSaved}
+		<p class="text-green-400 text-sm mb-3">Rolė pakeista.</p>
+	{/if}
+
+	<ul class="flex flex-col gap-2">
+		{#each data.users as u (u.id)}
+			<li class="bg-slate-800 rounded-lg p-3 flex flex-wrap items-center gap-3">
+				<div class="flex-1 min-w-48">
+					<h3 class="font-semibold text-purple-300">{u.name}</h3>
+					<p class="text-slate-400 text-sm">{u.email} · {u.zodiac}</p>
+				</div>
+
+				{#if u.id === data.me}
+					<span class="text-sm text-slate-400">{u.role} (jūs)</span>
+				{:else}
+					<form method="POST" action="?/setRole" use:enhance class="flex items-center gap-2">
+						<input type="hidden" name="id" value={u.id} />
+						<select name="role" value={u.role}
+							onchange={(e) => e.currentTarget.form.requestSubmit()}
+							class="px-3 py-1.5 rounded-lg bg-slate-700 text-sm cursor-pointer">
+							<option value="user">user</option>
+							<option value="admin">admin</option>
+						</select>
+					</form>
+				{/if}
+			</li>
+		{/each}
+	</ul>
+</section>
+
 </div>

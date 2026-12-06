@@ -61,6 +61,30 @@ remove: async({request, locals}) => {
         return { removed: true };
 },
 
+setRole: async ({ request, locals}) => {
+	requireAdmin(locals);
+
+	const f = await request.formData();
+	const id = f.get('id')?.toString();
+	const  role = f.get('role')?.toString();
+	
+	if(!id || !ObjectId.isValid(id) || !['user', 'admin'].includes(role)){
+		 return fail(400, { roleError: 'Neteisingi duomenys.' });
+	}
+	if (id === String(locals.user._id)) {
+        return fail(400, { roleError: 'Savo rolės keisti negalima.' });
+    }
+	
+	 const res = await db.collection('users').updateOne(
+        { _id: new ObjectId(id) },
+        { $set: { role } }
+    );
+    if (res.matchedCount === 0) return fail(404, { roleError: 'Vartotojas nerastas.' });
+
+    return { roleSaved: true };
+
+},
+
 };
 
 export async function load({ url, locals }){
@@ -88,6 +112,12 @@ export async function load({ url, locals }){
 		return d.toISOString().slice(0,10);
 	};
 
+
+	const users = await db.collection('users')
+		.find({}, {projection: { name: 1, email: 1, zodiac: 1, role: 1}})
+		.sort( {createdAt: -1})
+		.toArray();
+
 	const drafts = await db
 		.collection('messages')
 		.find({ status: 'draft'})
@@ -110,7 +140,17 @@ export async function load({ url, locals }){
 			zodiac: d.zodiac,
 			about: d.about,
 			date: d.date ? d.date.toISOString().slice(0,10) :null 
+		})),
+		
+		me: String(locals.user._id),
+		users: users.map((u) => ({
+			id: String(u._id),
+			name: u.name,
+			email: u.email,
+			zodiac: u.zodiac ?? '-',
+			role: u.role ?? 'user'
 		}))
+
 	};
 
 	};

@@ -8,7 +8,7 @@
 
 {#snippet votes(s)}
     {#if s.id}
-        <form method="POST" action="?/vote" use:enhance class="flex gap-4 mt-2">
+        <form method="POST" action="?date={data.date}&/vote" use:enhance class="flex gap-4 mt-2">
             <input type="hidden" name="id" value={s.id} />
             <button name="value" value="up" class:text-green-600={s.myVote === 'up'}>
                 <i class="fa-solid fa-arrow-up cursor-pointer"></i> {s.up}

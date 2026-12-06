@@ -1,5 +1,6 @@
 import { db } from '#lib/server/db.js';
-
+import { ObjectId } from 'mongodb';
+import { fail } from '@sveltejs/kit';
 
 
 const zodiacs = [
@@ -10,6 +11,7 @@ const zodiacs = [
 export async function load ({locals}){
     const todayStr = new Date().toLocaleDateString('en-CA', {timeZone: 'Europe/Vilnius'});
     const day = new Date(todayStr + 'T00:00:00Z');
+    const uid = locals.user ? String(locals.user._id) : null;
 
     const docs = await db
         .collection('messages')
@@ -18,14 +20,26 @@ export async function load ({locals}){
         .toArray();
 
     const byZodiac = new Map();
-    for (const d of docs){
-        if (!byZodiac.has(d.zodiac)) byZodiac.set(d.zodiac, d.about);
+    for (const d of docs) {
+        if (!byZodiac.has(d.zodiac)) {
+            byZodiac.set(d.zodiac, {
+                id: d._id.toString(),
+                description: d.about,
+                up: d.upvoters?.length ?? 0,
+                down: d.downvoters?.length ?? 0,
+                myVote: d.upvoters?.includes(uid) ? 'up' : d.downvoters?.includes(uid) ? 'down' : null
+            });
+        }
     }
 
     const list = zodiacs.map((name) => ({
         name,
-        description: byZodiac.get(name) ?? "Šiandienai prognozės dar nėra."
-
+        id: null,
+        up: 0,
+        down: 0,
+        myVote: null,
+        description: 'Šiandienai prognozės dar nėra.',
+        ...byZodiac.get(name)
     }));
 
     const mine = locals.user?.zodiac ?? null;
@@ -35,4 +49,24 @@ export async function load ({locals}){
         mine: list.find((s) => s.name === mine) ?? null,
         others: list.filter((s) => s.name !== mine)
     };
-} 
+}
+
+export const actions = {
+    vote: async ({ request, locals }) => {
+        if (!locals.user) return fail(401);
+
+        const form = await request.formData();
+        const id = form.get('id');
+        const value = form.get('value'); // 'up' or 'down'
+        if (!ObjectId.isValid(id) || !['up', 'down'].includes(value)) return fail(400);
+
+        const uid = String(locals.user._id);
+        const add = value === 'up' ? 'upvoters' : 'downvoters';
+        const remove = value === 'up' ? 'downvoters' : 'upvoters';
+
+        await db.collection('messages').updateOne(
+            { _id: new ObjectId(id) },
+            { $addToSet: { [add]: uid }, $pull: { [remove]: uid } }
+        );
+    }
+};

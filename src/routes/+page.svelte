@@ -1,8 +1,11 @@
 
 <script>
-  import { getZodiac } from '#lib/zodiac.js';
-  import { uniqueSigns } from '#lib/zodiac.js';
-  let { data } = $props();
+  import {enhance} from '$app/forms'; //enhance naudojamas kad forma neperkrautu puslapio o tik atnaujintu rezultata
+  import { getZodiac, uniqueSigns } from '#lib/zodiac.js';
+  import Ratas from '#lib/assets/ratas.svg';
+
+  let { data, form } = $props();
+
   //is profilio paimta
   const dob = $derived(data.user?.DOB ? new Date(data.user.DOB) : null);
 
@@ -18,20 +21,6 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
     sign: data.user?.zodiac ?? 'AVINAS', // jei neprisijunges matys avino zodiaka
     content: data.dailyMessage ?? 'Orakulas dar svarsto.'
   });
-
-  import Ratas from '#lib/assets/ratas.svg';
-
-  // butu gerai atskirti js ir pagrindini html i atskirus failus
-  // dabar zodiako suderinamumas yra random :)
-      let result = $state(null); //$state padaro reactive reiksme, tada spaudinejant vis pasikeicia puslapyje reiksme 
-      function calculateComp() {
-        const select1 = document.getElementById('zodiako-zenklas');
-        const select2 = document.getElementById('zodiako-zenklas2');
-        const prcnt = Math.floor(Math.random() * 101);
-        result = `Jūsų zodiako ženklų ${select1.value} ir ${select2.value} suderinamumas yra ${prcnt}%`;
-      }
-
-
 </script>
 
 <p>{data.status}</p>
@@ -111,11 +100,12 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
 
     <!-- ORAKULO PROGNOZE  ^_^-->
     <h2 class = "font-['Cormorant_SC'] text-4xl font-normal tracking-wide text-[#F8F5F0] px-2"> Ženklų suderinamumas</h2>
-    <!-- REIKIA logikos :) veliau pridesiu :) -->
      
     <div class="infocard items-start min-h-20">
-
-      <form class="flex flex-col md:flex-row items-start md:items-center gap-4 text-color-[#292437]">
+      
+      <!-- method post nes duomenys perduodami i serveri o n url -->
+      <form class="flex flex-col md:flex-row items-start md:items-center gap-4 text-color-[#292437]" 
+      use:enhance={() => ({ update }) => update({ reset: false })} method="POST" action="?/checkCompatibility">
       <p class = "flex flex-col items-left">
         <label for="zodiako-zenklas" class="text-sm font-medium text-[#73608E]">Pasirinkite savo zodiako ženklą:</label>
         <select id="zodiako-zenklas" name="zodiako-zenklas" class ="text-[#292437] font-[DM+Sans]">
@@ -133,15 +123,22 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
           {/each} 
         </select>
       </p>
-      </form>
+
       <button
-      type = "button"
-      onclick={calculateComp} 
+      type = "submit"
       class=" bg-[#d6a4ff] hover:bg-[#e6d6f7] text-[#292437] px-7 py-3.5 rounded text-sm font-medium items-center transition duration-200 hover:-translate-y-0.5 cursor-pointer">  
         Klausti Orakulo
       </button>
+      </form>
       <!-- rezultatas -->
-        <p class="font-[DM+Sans] text-[#73608E] text-xl text-left">{result}</p>
+        {#if form?.error}
+        <p class="font-[DM+Sans] text-red-600 text-xl text-left">{form.error}</p>
+        <!-- jei yra score, bet nera error, tai rodyti rezultata -->
+      {:else if form?.score !== undefined} 
+        <p class="font-[DM+Sans] text-[#73608E] text-xl text-left">
+          Jūsų zodiako ženklų {form.sign1} ir {form.sign2} suderinamumas yra {form.score}%
+        </p>
+      {/if}
       </div>
 
   </section>

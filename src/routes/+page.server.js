@@ -1,4 +1,6 @@
 import { db } from "#lib/server/db.js";
+import {fail} from '@sveltejs/kit';
+import {uniqueSigns} from '#lib/zodiac.js';
 
 
 const phases =[
@@ -11,7 +13,6 @@ const phases =[
     ['Trečiasis ketvirtis', 'Užbaikite pradėtus darbus, paleiskite tai kas nereikalinga'],
     ['Dylantis pjautuvas', 'Leiskite sau pailsėti, įsiklausykite į gamtos ritmus']
 ];
-     //pakeiskit vardus jei ka, as bbz kaip jie istikro vadinasi
 
 let cache = {date: '', value: null};
 
@@ -66,3 +67,25 @@ export async function load({ parent }) {
 
   return { status: "Connected to MongoDB", moon, today, dailyMessage };
 }
+export const actions = {
+    checkCompatibility: async ({ request }) => {
+        const formData = await request.formData();
+        // gauname zodiako zenklus is formos
+        const sign1 = formData.get('zodiako-zenklas')?.toString();
+        const sign2 = formData.get('zodiako-zenklas2')?.toString();
+
+        if (!sign1 || !sign2 || !uniqueSigns.includes(sign1) || !uniqueSigns.includes(sign2)) {
+            return fail(400, { error: 'Pasirinkite teisingus zodiako ženklus.' });//failsafe, jei kazkas negerai graziname 400
+        }
+// gauname suderinamumo rezultata is duomenu bazes
+        const match = await db.collection('compatibilities').findOne({
+            signs: { $in: [[sign1, sign2], [sign2, sign1]] }
+        });
+
+        return {
+            sign1,
+            sign2,
+            score: match?.score ?? 50 //jei kazkas nepavyksta graziname 50
+        };
+    }
+};

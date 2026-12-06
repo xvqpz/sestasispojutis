@@ -1,6 +1,7 @@
 <script>
     import '../layout.css';
     import { enhance } from '$app/forms';
+    import { goto } from '$app/navigation';
     let { data } = $props();
     
 </script>
@@ -24,6 +25,14 @@
  <!-- BUTU GERIAU JEI : -->
   <!-- IMTUME IS DUOMENU BAZES APRASUS ; PARODYTU PRISIJUNGUSIO ASMENS ZENKLA PACIAME VIRSUJE ATSKIRAI IR KITUS LIKUSIUS ZEMIAU -->
 <div class="max-w-6xl mx-auto  px-8 pb-16">
+
+   <input
+        type="date"
+        value={data.date}
+        max={data.today}
+        onchange={(e) => goto(`?date=${e.currentTarget.value}`)}
+        class="datepick"
+    />
 
   <section class="flex flex-col gap-6 scroll-mt-8">
     {#if data.mine}

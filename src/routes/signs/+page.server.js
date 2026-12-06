@@ -8,9 +8,17 @@ const zodiacs = [
 	'Svarstyklės', 'Skorpionas', 'Šaulys', 'Ožiaragis', 'Vandenis', 'Žuvys'
 ];
 
-export async function load ({locals}){
-    const todayStr = new Date().toLocaleDateString('en-CA', {timeZone: 'Europe/Vilnius'});
-    const day = new Date(todayStr + 'T00:00:00Z');
+export async function load({ locals, url }) {
+    const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Vilnius' });
+
+    const param = url.searchParams.get('date');
+    let selected = todayStr;
+    if (param && /^\d{4}-\d{2}-\d{2}$/.test(param)) {
+        const d = new Date(param + 'T00:00:00Z');
+        if (!isNaN(d) && d.toISOString().slice(0, 10) === param) selected = param;
+    }
+
+    const day = new Date(selected + 'T00:00:00Z');
     const uid = locals.user ? String(locals.user._id) : null;
 
     const docs = await db
@@ -45,7 +53,8 @@ export async function load ({locals}){
     const mine = locals.user?.zodiac ?? null;
 
     return {
-        date: todayStr,
+        date: selected,
+        today: todayStr,
         mine: list.find((s) => s.name === mine) ?? null,
         others: list.filter((s) => s.name !== mine)
     };

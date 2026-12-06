@@ -82,3 +82,7 @@ form.card input[type="submit"] {
 		@apply print:m-0 print:p-0 print:max-w-none print:rounded-none;
 	}
 }
+
+.datepick {
+  @apply bg-[#F8F5F0] text-[#292437] text-xl rounded-xl px-4 py-1 mb-5 cursor-pointer shadow-[0_10px_30px_rgba(0,0,0,0.3)] focus:outline-none;
+}

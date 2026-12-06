@@ -34,7 +34,7 @@ export const compScore = [
     { signs: ['Dvyniai', 'Žuvys'], score: 53 },
     { signs: ['Vėžys', 'Vėžys'], score: 83 },
     { signs: ['Vėžys', 'Liūtas'], score: 63 },
-    { signs: ['Vėžys', 'Mergelė'], score: 88 },
+    { signs: ['Vėžys', 'Mergelė'], score: 100 },
     { signs: ['Vėžys', 'Svarstyklės'], score: 52 },
     { signs: ['Vėžys', 'Skorpionas'], score: 101 },
     { signs: ['Vėžys', 'Šaulys'], score: 47 },

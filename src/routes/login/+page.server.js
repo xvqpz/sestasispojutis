@@ -1,4 +1,4 @@
-import { error, fail, redirect } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 import argon2 from 'argon2';
 import { db } from '#lib/server/db.js';
 import { randomBytes, createHash } from 'node:crypto'

@@ -14,7 +14,7 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
 
   let dailySign = $derived({
     date: data.today,
-    sign: data.user?.zodiac ?? 'AVINAS', // jei neprisijunges matys avino zodiaka
+    sign: data.user?.zodiac, 
     content: data.dailyMessage ?? 'Orakulas dar svarsto.'
   });
 </script>

@@ -2,7 +2,6 @@
 	import '../layout.css';
 	let {form} =$props();
 </script>
-<h1>Register</h1>
 
 <form method="POST" class="card">
 	{#if form?.error}

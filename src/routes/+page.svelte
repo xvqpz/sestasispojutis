@@ -62,7 +62,7 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
 {#if moonPhase.index !== undefined}
 
   <div class="flex items-center gap-4 shrink-0">
-    <div class="w-20 h-20 rounded-full overflow-hidden blur-xs pointer-events-none select-none">
+    <div class="hidden sm:block w-20 h-20 rounded-full overflow-hidden blur-xs pointer-events-none select-none">
       <img src="/moon/Phase-{prevIndex}.jpg" alt="" class="w-full h-full object-cover scale-110">
     </div>
 
@@ -70,8 +70,8 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
       <img src="/moon/Phase-{moonPhase.index}.jpg" alt={moonPhase.title} class="w-full h-full object-cover scale-110">
     </div>
 
-    <div class="w-20 h-20 rounded-full overflow-hidden blur-xs pointer-events-none select-none">
-      <img src="/moon/Phase-{nextIndex}.jpg" alt="" class="w-full h-full object-cover scale-110  ">
+    <div class="hidden sm:block w-20 h-20 rounded-full overflow-hidden blur-xs pointer-events-none select-none">
+      <img src="/moon/Phase-{nextIndex}.jpg" alt="" class="w-full h-full object-cover scale-110">
     </div>
   </div>
 

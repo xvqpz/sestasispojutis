@@ -23,14 +23,19 @@ export const actions = {
 		if (about.length > 500) {
 			return fail(400, { error: 'Pranešimas per ilgas (maks. 500 simbolių).' });
 		}
+		
+		if (!about) return fail(400, {error: 'Įrašas negali būti tuščias'} )
 
 		if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, { error: 'Neteisinga data.' });
+
+		const d = new Date(date + 'T00:00:00Z');
+		if(isNaN(d) || d.toISOString().slice(0,10) !== date) return fail(400, {error: 'Įveskite teisingą datą'})
 
 		try {
 			await db.collection('messages').insertOne({
 				zodiacId: z._id,
 				about,
-				date: date ? new Date(date) : null,
+				date: d,
 				status: 'draft',
 				createdAt: new Date()
 			});
@@ -79,6 +84,7 @@ setRole: async ({ request, locals}) => {
         { $set: { role } }
     );
     if (res.matchedCount === 0) return fail(404, { roleError: 'Vartotojas nerastas.' });
+	await db.collection('sessions').deleteMany({ userId: new ObjectId(id) });
 
     return { roleSaved: true };
 
@@ -100,7 +106,12 @@ update: async ({ request, locals}) => {
 	if (!about) return fail(400, { editId: id, editError: 'Tekstas negali būti tuščias.' });
 	if (about.length > 500) return fail(400, { editId: id, editError: 'Per ilgas tekstas (maks. 500).' });
 	if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, { editId: id, editError: 'Neteisinga data.' });
-
+	if (date) {
+	const d = new Date(date + 'T00:00:00Z');
+	if (isNaN(d) || d.toISOString().slice(0, 10) !== date) {
+		return fail(400, { editId: id, editError: 'Neteisinga data.' });
+	}
+}
 	
 
 	const existing = await db.collection('messages').findOne(

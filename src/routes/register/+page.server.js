@@ -18,6 +18,10 @@ export const actions = {
             return fail(400, {error: 'Visi laukai privalomi', name, username});
         }
 
+        if(name.length > 50){
+            return fail(400, {error: 'Jūsų vardas per ilgas', name: name.slice(0,50), username});
+        }
+
         if (!/^[a-z0-9_.]{3,30}$/.test(username)) {
         return fail(400, { error: 'Vartotojo vardas: 3–30 simbolių, tik raidės a–z, skaičiai, _ ir .', name, username });
         }

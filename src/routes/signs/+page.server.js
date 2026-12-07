@@ -40,7 +40,7 @@ export async function load({ locals, url }) {
         from: url.searchParams.get('from') || '',
         to: url.searchParams.get('to') || '',
     };
-        const filtering = Boolean(locals.user &&filters.zodiac || filters.from || filters.to );
+        const filtering = Boolean(locals.user && (filters.zodiac || filters.from || filters.to) );
         let results = null;
 
         if(filtering){

@@ -1,6 +1,6 @@
 import { db } from '#lib/server/db.js';
 import { ObjectId } from 'mongodb';
-import { fail } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 import { getAllZodiacs } from '#lib/server/zodiac_helper.js';
 
 
@@ -25,6 +25,7 @@ function votesOf(d, uid) {
 
 
 export async function load({ locals, url }) {
+
     const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Vilnius' });
     const uid = locals.user ? String(locals.user._id) : null;
     const zodiacs = await getAllZodiacs();
@@ -39,7 +40,7 @@ export async function load({ locals, url }) {
         from: url.searchParams.get('from') || '',
         to: url.searchParams.get('to') || '',
     };
-        const filtering = Boolean(filters.zodiac || filters.from || filters.to );
+        const filtering = Boolean(locals.user &&filters.zodiac || filters.from || filters.to );
         let results = null;
 
         if(filtering){
@@ -65,7 +66,7 @@ export async function load({ locals, url }) {
 
 
     const param = url.searchParams.get('date');
-    const selected = isDay(param) && param <= todayStr ? param : todayStr;
+    const selected = locals.user && isDay(param) && param <= todayStr ? param : todayStr;
 
 
     
@@ -114,7 +115,8 @@ export async function load({ locals, url }) {
         others: list.filter((s) => s.zid !== mine),
         zodiacs: zodiacs.map((z) => z.name),
         filters,
-        results
+        results,
+        loggedIn: Boolean(locals.user)
     };
 }
 

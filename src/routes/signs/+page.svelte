@@ -33,7 +33,7 @@
  <!-- BUTU GERIAU JEI : -->
   <!-- IMTUME IS DUOMENU BAZES APRASUS ; PARODYTU PRISIJUNGUSIO ASMENS ZENKLA PACIAME VIRSUJE ATSKIRAI IR KITUS LIKUSIUS ZEMIAU -->
 <div class="max-w-6xl mx-auto  px-8 pb-16">
-
+    {#if data.loggedIn}
     <form method="GET" class="infocard flex flex-wrap items-end gap-4 mb-6">
         <label class="flex flex-col minitext">Ženklas
             <select name="zodiac" value={data.filters.zodiac} class="datepick mb-0!">
@@ -54,6 +54,7 @@
             <a href="/signs" class=" bg-purple-500 text-[#292437] hover:bg-[#e6d6f7] px-5 py-2.5 rounded text-sm font-medium mb-2">Išvalyti</a>
         {/if}
     </form>
+    {/if}
 
     {#if data.results}
         <!-- PAIEŠKOS REZULTATAI -->
@@ -75,7 +76,7 @@
             {/each}
         </section>
     {:else}
-
+  {#if data.loggedIn}
    <input
         type="date"
         value={data.date}
@@ -83,7 +84,11 @@
         onchange={(e) => goto(`?date=${e.currentTarget.value}`)}
         class="datepick"
     />
-
+    {:else}
+    <p class="minitext">
+            Rodomos šiandienos prognozės. <a href="/login" class="underline">Prisijunkite</a>, kad matytumėte ankstesnių dienų archyvą.
+        </p>
+    {/if}
   <section class="flex flex-col gap-6 scroll-mt-8">
     {#if data.mine}
     <div class="infocard">

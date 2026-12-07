@@ -81,6 +81,7 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
       </div>
     </div>
 
+    {#if data.user}
     <!-- Zodiako ženklo kortelė -->
     <div class="infocard items-start min-h-30">
       <div>
@@ -93,6 +94,7 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
         </h2>
       </div>
     </div>
+    {/if}
 
     <!-- ORAKULO PROGNOZE  ^_^-->
     <h2 class = "font-['Cormorant_SC'] text-4xl font-normal tracking-wide text-[#F8F5F0] px-2"> Ženklų suderinamumas</h2>

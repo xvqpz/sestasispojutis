@@ -16,7 +16,27 @@ export default defineConfig({
 			// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
 			// If your environment is not supported, or you settled on a specific environment, switch out the adapter.
 			// See https://svelte.dev/docs/kit/adapters for more information about adapters.
-			adapter: adapter()
+			adapter: adapter(),
+
+			csp: {
+		mode: 'auto',
+		directives: {
+			'default-src': ['self'],
+			'script-src': ['self'],
+			'style-src': ['self', 'unsafe-inline', 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
+			'font-src': ['self', 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com'],
+			'img-src': ['self', 'data:'],
+			'media-src': ['self'],
+			'connect-src': ['self'],
+			'form-action': ['self'],
+			'frame-ancestors': ['none'],
+			'base-uri': ['self'],
+			'object-src': ['none']
+		}
+	}
 		})
 	]
+
+	
+
 });

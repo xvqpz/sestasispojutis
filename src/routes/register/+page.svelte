@@ -18,7 +18,7 @@
 	<input style="border-width: 1px" type="username" name="username" id="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.]+" autocomplete="username" value={form?.username ?? ''}><br><br>
 
 	<label for="password">Slaptažodis:</label>
-	<input style="border-width: 1px" type="password" id="password" name="password" required minlength="15" autocomplete="new-password"><br><br>
+	<input style="border-width: 1px" type="password" id="password" name="password" required minlength="15" maxlength="100" autocomplete="new-password"><br><br>
 
 	<label for="DOB">Gimimo data:</label>
 	<input style="border-width: 1px" type="date" id="DOB" name="DOB" required max={new Date().toISOString().split('T')[0]} min="1900-01-01"><br><br>

@@ -1,14 +1,10 @@
 
 <script>
   import {enhance} from '$app/forms'; //enhance naudojamas kad forma neperkrautu puslapio o tik atnaujintu rezultata
-  import { getZodiac, uniqueSigns } from '#lib/zodiac.js';
+  import { uniqueSigns } from '#lib/zodiac.js';
   import Ratas from '#lib/assets/ratas.svg';
 
   let { data, form } = $props();
-
-  //is profilio paimta
-  const dob = $derived(data.user?.DOB ? new Date(data.user.DOB) : null);
-
 
 const moonPhase= $derived(
   data.moon ?? {title: 'NEŽINOMA', content: 'Debesys pamaišė orakului'}

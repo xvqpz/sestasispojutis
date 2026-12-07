@@ -1,27 +1,25 @@
 import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db.js';
 
-const zodiacs = [
-	'Avinas', 'Jautis', 'Dvyniai', 'Vėžys', 'Liūtas', 'Mergelė',
-	'Svarstyklės', 'Skorpionas', 'Šaulys', 'Ožiaragis', 'Vandenis', 'Žuvys'
-];
 
 export async function load({ locals }){
     if (locals.user?.role !== 'admin') error(403, 'Prieiga draudžiama'); //tiesiog checkas kad useris neturintis admin roles negaletu ateit
 
-    const docs = await db.collection('messages')
-        .find({})
-        .sort({ date: -1, createdAt: -1})
-        .toArray();
+    const docs = await db.collection('messages').aggregate([
+        {$lookup: {from: 'zodiacs', localField: 'zodiacId', foreignField: '_id', as: 'zodiac' } },
+        { $sort: {date: -1, createdAt: -1 }}
+
+    ]).toArray();
+       
 
     const messages = docs.map((m) => ({
         date: m.date ? m.date.toISOString().slice(0,10) : '-',
-        zodiac: m.zodiac,
+        zodiac: m.zodiac[0]?.name ?? '-',
         status: m.status === 'draft' ? 'Juodraštis' : 'Paskelbtas',
         about: m.about || '-'
     }));
 
-    const summary = zodiacs.map((sign) => {
+    const summary = (await getZodiacs()).map((z) => z.name).map((sign) => {
         const mine = messages.filter((m) => m.zodiac === sign);
         const drafts = mine.filter((m) => m.status === 'Juodraštis').length;
         return { sign, published: mine.length - drafts, drafts, total: mine.length };

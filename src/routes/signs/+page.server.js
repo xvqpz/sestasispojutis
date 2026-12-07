@@ -1,12 +1,10 @@
 import { db } from '#lib/server/db.js';
 import { ObjectId } from 'mongodb';
 import { fail } from '@sveltejs/kit';
+import { getAllZodiacs } from '#lib/server/zodiac_helper.js';
 
 
-const zodiacs = [
-	'Avinas', 'Jautis', 'Dvyniai', 'Vėžys', 'Liūtas', 'Mergelė',
-	'Svarstyklės', 'Skorpionas', 'Šaulys', 'Ožiaragis', 'Vandenis', 'Žuvys'
-];
+
 
 export async function load({ locals, url }) {
     const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Vilnius' });
@@ -18,6 +16,8 @@ export async function load({ locals, url }) {
         if (!isNaN(d) && d.toISOString().slice(0, 10) === param) selected = param;
     }
 
+    
+
     const day = new Date(selected + 'T00:00:00Z');
     const uid = locals.user ? String(locals.user._id) : null;
 
@@ -26,11 +26,12 @@ export async function load({ locals, url }) {
         .find({date: day, status: 'published' })
         .sort({createdAt: -1})
         .toArray();
-
+    console.log('signs:', day, docs.length, docs.map((d) => d.zodiacId));
     const byZodiac = new Map();
     for (const d of docs) {
-        if (!byZodiac.has(d.zodiac)) {
-            byZodiac.set(d.zodiac, {
+        const key = String(d.zodiacId);
+        if (!byZodiac.has(key)) {
+            byZodiac.set(key, {
                 id: d._id.toString(),
                 description: d.about,
                 up: d.upvoters?.length ?? 0,
@@ -42,23 +43,24 @@ export async function load({ locals, url }) {
         }
     }
 
-    const list = zodiacs.map((name) => ({
-        name,
+    const list = (await getAllZodiacs()).map((z) => ({
+        zid: String(z._id),
+        name: z.name,
         id: null,
         up: 0,
         down: 0,
         myVote: null,
         description: 'Šiandienai prognozės dar nėra.',
-        ...byZodiac.get(name)
+        ...byZodiac.get(String(z._id))
     }));
 
-    const mine = locals.user?.zodiac ?? null;
+    const mine = locals.user?.zodiacId ? String(locals.user.zodiacId) : null;
 
     return {
         date: selected,
         today: todayStr,
-        mine: list.find((s) => s.name === mine) ?? null,
-        others: list.filter((s) => s.name !== mine)
+        mine: list.find((s) => s.zid === mine) ?? null,
+        others: list.filter((s) => s.zid !== mine)
     };
 }
 

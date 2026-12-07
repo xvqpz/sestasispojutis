@@ -1,5 +1,6 @@
 import { connectToMongoDB, db } from '#lib/server/db.js';
 import { createHash } from 'node:crypto';
+import { zodiacById } from '#lib/server/zodiac_helper.js';
 
 connectToMongoDB();
 
@@ -17,6 +18,7 @@ export async function handle({event, resolve}) {
 				{ _id: session.userId },
 				{ projection: { passwordHash: 0 } }
 			);
+			if (user) user.zodiac = (await zodiacById(user.zodiacId))?.name ?? null;
 			event.locals.user = user;
 		} else {
 			event.cookies.delete('session', { path: '/' });

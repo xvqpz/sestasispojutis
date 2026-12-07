@@ -1,11 +1,8 @@
 import { error, fail } from '@sveltejs/kit';
 import { ObjectId } from 'mongodb';
 import { db } from '#lib/server/db';
+import { getAllZodiacs, zodiacByName } from '#lib/server/zodiac_helper.js';
 
-const zodiacs = [
-	'Avinas', 'Jautis', 'Dvyniai', 'Vėžys', 'Liūtas', 'Mergelė',
-	'Svarstyklės', 'Skorpionas', 'Šaulys', 'Ožiaragis', 'Vandenis', 'Žuvys'
-];
 
 
 function requireAdmin(locals){
@@ -20,16 +17,18 @@ export const actions = {
 		const about = data.get('about')?.toString().trim() ?? '';
 		const date = data.get('date')?.toString() || null;
 
-		if (!zodiac || !zodiacs.includes(zodiac)) {
-			return fail(400, { error: 'Pasirinkite teisingą zodiako ženklą.' });
-		}
+		const z = await zodiacByName(zodiac)
+		if (!z) return fail(400, { error: 'Pasirinkite teisingą zodiako ženklą.' });
+
 		if (about.length > 500) {
 			return fail(400, { error: 'Pranešimas per ilgas (maks. 500 simbolių).' });
 		}
 
+		if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, { error: 'Neteisinga data.' });
+
 		try {
 			await db.collection('messages').insertOne({
-				zodiac,
+				zodiacId: z._id,
 				about,
 				date: date ? new Date(date) : null,
 				status: 'draft',
@@ -94,11 +93,15 @@ update: async ({ request, locals}) => {
 	const about = f.get('about')?.toString().trim() ?? '';
 	const date = f.get('date')?.toString() || null;
 
+	const z = await zodiacByName(zodiac);
+
+	if (!z) return fail(400, { editId: id, editError: 'Pasirinkite teisingą ženklą.' });
 	if (!id || !ObjectId.isValid(id)) return fail(400, { editId: id, editError: 'Neteisingas ID.' });
-	if (!zodiacs.includes(zodiac)) return fail(400, { editId: id, editError: 'Pasirinkite teisingą ženklą.' });
 	if (!about) return fail(400, { editId: id, editError: 'Tekstas negali būti tuščias.' });
 	if (about.length > 500) return fail(400, { editId: id, editError: 'Per ilgas tekstas (maks. 500).' });
 	if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, { editId: id, editError: 'Neteisinga data.' });
+
+	
 
 	const existing = await db.collection('messages').findOne(
 		{ _id: new ObjectId(id) },
@@ -111,7 +114,7 @@ update: async ({ request, locals}) => {
 
 	await db.collection('messages').updateOne(
 		{_id: new ObjectId(id)},
-		{$set: {zodiac,about, date: date ? new Date(date + 'T00:00:00Z') : null, updatedAt: new Date() }}
+		{$set: {zodiacId: z._id,about, date: date ? new Date(date + 'T00:00:00Z') : null, updatedAt: new Date() }}
 	);
 	return {updated : true };
 }
@@ -120,6 +123,8 @@ update: async ({ request, locals}) => {
 
 export async function load({ url, locals }){
 	requireAdmin(locals);
+	const all = await getAllZodiacs();
+	const nameOf = (id) => all.find((z) => id && z._id.equals(id))?.name ?? '-';
 	const todayStr = new Date().toLocaleDateString('en-CA', {timeZone: 'Europe/Vilnius'});
 
 	const param = url.searchParams.get('date');
@@ -145,7 +150,7 @@ export async function load({ url, locals }){
 
 
 	const users = await db.collection('users')
-		.find({}, {projection: { name: 1, email: 1, zodiac: 1, role: 1}})
+		.find({}, {projection: { name: 1, email: 1, zodiacId: 1, role: 1}})
 		.sort( {createdAt: -1})
 		.toArray();
 
@@ -160,16 +165,17 @@ export async function load({ url, locals }){
 		isToday: selected === todayStr,
 		prev: shift(-1),
 		next: shift(1),
+		zodiacs: all.map((z) => z.name),
 		messages: docs.map((d) => ({
 			id: d._id.toString(),
-			zodiac: d.zodiac,
+			zodiac: nameOf(d.zodiacId),
 			about: d.about,
 			status: d.status ?? 'published',
 			date: d.date ? d.date.toISOString().slice(0,10) : null
 		})),
 		drafts: drafts.map((d) => ({
 			id: d._id.toString(),
-			zodiac: d.zodiac,
+			zodiac: nameOf(d.zodiacId),
 			about: d.about,
 			date: d.date ? d.date.toISOString().slice(0,10) :null 
 		})),
@@ -179,7 +185,7 @@ export async function load({ url, locals }){
 			id: String(u._id),
 			name: u.name,
 			email: u.email,
-			zodiac: u.zodiac ?? '-',
+			zodiac: nameOf(u.zodiacId),
 			role: u.role ?? 'user'
 		}))
 

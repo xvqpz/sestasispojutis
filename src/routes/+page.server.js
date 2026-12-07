@@ -1,6 +1,7 @@
 import { db } from "#lib/server/db.js";
 import {fail} from '@sveltejs/kit';
 import {uniqueSigns} from '#lib/zodiac.js';
+import { zodiacByName } from "#lib/server/zodiac_helper.js";
 
 
 const phases =[
@@ -25,7 +26,7 @@ async function getMoonPhase(){
       `https://api.met.no/weatherapi/sunrise/3.0/moon?lat=54.8985&lon=23.9036&date=${today}`,
       { headers:{ 'User-Agent': 'sestasispojutis/1.0 schrodingus@proton.mail'}}
     );
-    if (!res.ok) throw new Error('HTTP ${res.status}');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
     const json = await res.json();
     const raw = json.properties.moonphase;
@@ -41,51 +42,54 @@ async function getMoonPhase(){
   }
 }
 
-async function getDailyMessage(user) {
+async function getDailyMessage(locals) {
 
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Vilnius' });
-  const sign = user?.zodiac ?? 'Avinas';
+  const zodiacId = locals.user?.zodiacId ?? (await zodiacByName('Avinas'))?._id;
 
 
   const doc = await db.collection('messages').findOne(
-    { zodiac: sign, date: new Date(today), status: 'published' },
+    { zodiacId,  date: new Date(today), status: 'published' },
     {
       sort: { createdAt: -1 },
-      collation: { locale: 'lt', strength: 2 }
     }
   );
 
   return { today, dailyMessage: doc?.about ?? null };
 }
 
-export async function load({ parent }) {
-  const { user } = await parent();
+export async function load({ locals }) {
 
   await db.command({ ping: 1 });
   const moon = await getMoonPhase();
-  const { today, dailyMessage } = await getDailyMessage(user);
+  const { today, dailyMessage } = await getDailyMessage(locals);
 
   return { status: "Connected to MongoDB", moon, today, dailyMessage };
 }
 export const actions = {
-    checkCompatibility: async ({ request }) => {
-        const formData = await request.formData();
-        // gauname zodiako zenklus is formos
-        const sign1 = formData.get('zodiako-zenklas')?.toString();
-        const sign2 = formData.get('zodiako-zenklas2')?.toString();
+  
+checkCompatibility: async ({ request }) => {
+    const formData = await request.formData();
+    const z1 = await zodiacByName(formData.get('zodiako-zenklas')?.toString());
+    const z2 = await zodiacByName(formData.get('zodiako-zenklas2')?.toString());
 
-        if (!sign1 || !sign2 || !uniqueSigns.includes(sign1) || !uniqueSigns.includes(sign2)) {
-            return fail(400, { error: 'Pasirinkite teisingus zodiako ženklus.' });//failsafe, jei kazkas negerai graziname 400
-        }
-// gauname suderinamumo rezultata is duomenu bazes
-        const match = await db.collection('compatibilities').findOne({
-            signs: { $in: [[sign1, sign2], [sign2, sign1]] }
-        });
-
-        return {
-            sign1,
-            sign2,
-            score: match?.score ?? 50 //jei kazkas nepavyksta graziname 50
-        };
+    if (!z1 || !z2) {
+        return fail(400, { error: 'Pasirinkite teisingus zodiako ženklus.' });
     }
+
+    // ta pati tvarka kaip seed skripte
+    const [a, b] = z1.order <= z2.order ? [z1, z2] : [z2, z1];
+
+    const match = await db.collection('compatibilities').findOne({
+        zodiacAId: a._id,
+        zodiacBId: b._id
+    });
+
+    if (!match) {
+        console.warn('Nėra suderinamumo poros:', z1.name, z2.name);
+        return fail(500, { error: 'Šiai porai suderinamumo duomenų nėra.' });
+    }
+
+    return { sign1: z1.name, sign2: z2.name, score: match.score };
+}
 };

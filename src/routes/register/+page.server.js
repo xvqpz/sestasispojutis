@@ -2,6 +2,8 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import argon2 from 'argon2';
 import { db } from '#lib/server/db.js';
 import { getZodiac } from '#lib/zodiac.js';
+import { zodiacByName } from '#lib/server/zodiac_helper.js';
+
 
 export const actions = {
     // @ts-ignore
@@ -36,14 +38,16 @@ export const actions = {
 
         const passwordHash = await argon2.hash(password, { type: argon2.argon2id })
 
-        const zodiac = getZodiac(dobDate);
+        const zodiac = await zodiacByName(getZodiac(dobDate));
+        if (!zodiac) return fail(500, { error: 'Nepavyko nustatyti zodiako ženklo.', name, email });
+
 
         try {
             await db.collection('users').insertOne({
                 name,
                 email,
                 passwordHash,
-                zodiac,
+                zodiacId: zodiac._id,
                 role: 'user',
                 createdAt: new Date()
             });

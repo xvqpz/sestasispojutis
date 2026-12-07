@@ -42,7 +42,7 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
     </h1>
 
     <!-- dabar neveikia, galvoju gal padaryt kad nukeltu i tame paciame puslapyje esanti horoskopa, ARBA sukurti nauja puslapi kuriame daug horoskopu -->
-    <a href="/" class="absolute bottom-6 right-0 bg-[#d6a4ff] hover:bg-[#e6d6f7] text-[#292437] px-7 py-3.5 rounded text-sm font-medium items-center transition duration-200 hover:-translate-y-0.5">  
+    <a href="/signs" class="absolute bottom-6 right-0 bg-[#d6a4ff] hover:bg-[#e6d6f7] text-[#292437] px-7 py-3.5 rounded text-sm font-medium items-center transition duration-200 hover:-translate-y-0.5">  
       Dienos horoskopas</a>
   </section>
 

@@ -85,6 +85,37 @@ setRole: async ({ request, locals}) => {
 
 },
 
+update: async ({ request, locals}) => {
+	requireAdmin(locals);
+
+	const f = await request.formData();
+	const id = f.get('id')?.toString();
+	const zodiac = f.get('zodiac')?.toString();
+	const about = f.get('about')?.toString().trim() ?? '';
+	const date = f.get('date')?.toString() || null;
+
+	if (!id || !ObjectId.isValid(id)) return fail(400, { editId: id, editError: 'Neteisingas ID.' });
+	if (!zodiacs.includes(zodiac)) return fail(400, { editId: id, editError: 'Pasirinkite teisingą ženklą.' });
+	if (!about) return fail(400, { editId: id, editError: 'Tekstas negali būti tuščias.' });
+	if (about.length > 500) return fail(400, { editId: id, editError: 'Per ilgas tekstas (maks. 500).' });
+	if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, { editId: id, editError: 'Neteisinga data.' });
+
+	const existing = await db.collection('messages').findOne(
+		{ _id: new ObjectId(id) },
+		{projection: {status: 1}}
+	);
+	if(!existing) return fail(404, {editId: id, editError: 'Įrašas nerastas'});
+	if(existing.status !== 'draft' && !date){
+		return fail(400, {editId: id, editError: 'Paskelbtas įrašas turi turėti datą.'});
+	}
+
+	await db.collection('messages').updateOne(
+		{_id: new ObjectId(id)},
+		{$set: {zodiac,about, date: date ? new Date(date + 'T00:00:00Z') : null, updatedAt: new Date() }}
+	);
+	return {updated : true };
+}
+
 };
 
 export async function load({ url, locals }){
@@ -133,7 +164,8 @@ export async function load({ url, locals }){
 			id: d._id.toString(),
 			zodiac: d.zodiac,
 			about: d.about,
-			status: d.status ?? 'published'
+			status: d.status ?? 'published',
+			date: d.date ? d.date.toISOString().slice(0,10) : null
 		})),
 		drafts: drafts.map((d) => ({
 			id: d._id.toString(),

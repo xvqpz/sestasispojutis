@@ -3,12 +3,43 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation'
 	let { form, data } = $props();
+	let editing = $state(null);
 
 	const zodiacs = [
 		'Avinas', 'Jautis', 'Dvyniai', 'Vėžys', 'Liūtas', 'Mergelė',
 		'Svarstyklės', 'Skorpionas', 'Šaulys', 'Ožiaragis', 'Vandenis', 'Žuvys'
 	];
 </script>
+
+{#snippet editForm(p)}
+<form method="POST" action="?/update" class="flex flex-col gap-2 flex-1"
+		use:enhance={() => async ({ result, update }) => {
+			await update({ reset: false });
+			if (result.type === 'success') editing = null;
+		}}>
+		<input type="hidden" name="id" value={p.id} />
+
+		<div class="flex flex-wrap gap-2">
+			<select name="zodiac" value={p.zodiac} class="px-3 py-1.5 rounded-lg bg-slate-700 text-sm">
+				{#each zodiacs as z}<option value={z}>{z}</option>{/each}
+			</select>
+			<input type="date" name="date" value={p.date ?? ''} class="px-3 py-1.5 rounded-lg bg-slate-700 text-sm" />
+		</div>
+
+		<textarea name="about" rows="4" maxlength="500" value={p.about}
+			class="px-3 py-2 rounded-lg bg-slate-700 text-sm"></textarea>
+
+		{#if form?.editError && form?.editId === p.id}
+			<p class="text-red-400 text-sm">{form.editError}</p>
+		{/if}
+
+		<div class="flex gap-2">
+			<button class="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-sm cursor-pointer">Išsaugoti</button>
+			<button type="button" onclick={() => (editing = null)}
+				class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm cursor-pointer">Atšaukti</button>
+		</div>
+	</form>
+{/snippet}
 
 
 <div class= "max-w-6xl mx-auto p-6 grid gap-20 md:grid-cols-2 items-start">
@@ -79,6 +110,9 @@
             <ul class="flex flex-col gap-2">
                 {#each data.drafts as d (d.id)}
                     <li class="bg-slate-800 rounded-lg p-3 flex items-start gap-3">
+					 {#if editing == d.id}
+						{@render editForm(d)}
+					 {:else}
                         <div class="flex-1">
                             <h3 class="font-semibold text-purple-300">
                                 {d.zodiac}
@@ -86,10 +120,12 @@
                             </h3>
                             <p class="text-slate-200 text-sm whitespace-pre-wrap">{d.about}</p>
                         </div>
+						<button type="button" aria-label="Redaguoti" onclick={() => (editing = d.id)} class="text-slate-400 hover:text-purple-600 cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-pen preview-icon"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg> </button>
                         <form method="POST" action="?/remove" use:enhance>
                             <input type="hidden" name="id" value={d.id} />
                             <button type="submit" aria-label="Ištrinti" class="text-slate-400 hover:text-red-400 cursor-pointer">✕</button>
                         </form>
+						{/if}
                     </li>
                 {/each}
             </ul>
@@ -124,14 +160,19 @@
 	<ul class= "flex flex-col gap-3">
 		{#each data.messages as p (p.id)}
 		<li class="bg-slate-800 rounded-lg p-4 flex items-start gap-3">
+		{#if editing == p.id}
+			{@render editForm(p)}
+		{:else}
 			<div class="flex-1">
 			<h3 class="font-bold text-purple-700" > {p.zodiac} </h3>
 			<p class="text-slate-200 whitespace-pre-wrap wrap-anywhere">{p.about}</p>
 		</div>
+		<button type="button" aria-label="Redaguoti" onclick={() => (editing = p.id)} class="text-slate-400 hover:text-purple-600 cursor-pointer"> <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-pen preview-icon"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg> </button>
 		<form method="POST" action="?/remove" use:enhance={({cancel}) => {if (!confirm('Ištrinti paskelbtą prognozę?')) cancel(); }}>
 		<input type="hidden" name="id" value={p.id} />
 		<button type="submit" aria-label="Istrinti" class ="text-slate-400 hover:text-red-400 cursor-pointer">X</button>
 		</form>
+		{/if}
 		</li>
 	{/each}
 	</ul>

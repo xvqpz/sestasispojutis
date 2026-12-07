@@ -6,7 +6,7 @@
     let { children, data } = $props();
     let audio = $state();
     let paused = $state(false);
-    let volume = $state(0.4);
+    let volume = $state(0.0);
     let lastVolume = 0.4;
 
     let isOpen = $state(false);

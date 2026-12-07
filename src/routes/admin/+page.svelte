@@ -65,7 +65,7 @@
 		placeholder="Ką sako žvaigždės, Orakulai?"></textarea><br><br>
 
 	<label for="date">Pranešimo data:</label>
-	<input style="border-width: 1px" type="date" id="date" name="date"><br><br>
+	<input style="border-width: 1px" type="date" id="date" name="date" required><br><br>
 
 	<input style="border-width: 1px" type="submit" value="Submit">
 </form>

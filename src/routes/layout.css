@@ -39,7 +39,7 @@
 
   /*input*/
   form.card input[type="text"],
-  form.card input[type="email"],
+  form.card input[type="username"],
   form.card input[type="password"],
   form.card input[type="date"],
   form.card select,

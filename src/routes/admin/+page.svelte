@@ -197,7 +197,7 @@
 			<li class="bg-slate-800 rounded-lg p-3 flex flex-wrap items-center gap-3">
 				<div class="flex-1 min-w-48">
 					<h3 class="font-semibold text-purple-300">{u.name}</h3>
-					<p class="text-slate-400 text-sm">{u.email} · {u.zodiac}</p>
+					<p class="text-slate-400 text-sm">{u.username} · {u.zodiac}</p>
 				</div>
 
 				{#if u.id === data.me}

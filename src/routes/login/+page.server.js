@@ -7,14 +7,14 @@ export const actions = {
     // @ts-ignore
     default:async ({request, cookies}) => {
         const data = await request.formData();
-        const email = data.get('email')?.toString().trim().toLowerCase();
+        const username = data.get('username')?.toString().trim().toLowerCase();
         const password = data.get('password')?.toString();
 
-        if (!email || !password){
-            return fail(400, {error: 'Visi laukai privalomi', email});
+        if (!username || !password){
+            return fail(400, {error: 'Visi laukai privalomi', username});
         }
 
-        const user = await db.collection('users').findOne({ email });
+        const user = await db.collection('users').findOne({ username });
 
         if (!user){
             return fail(400, {error: 'Neteisingas slaptazodis, arba vartotojas neegzistuoja.'})

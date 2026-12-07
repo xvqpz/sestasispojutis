@@ -2,12 +2,21 @@
     import "./layout.css";
     import favicon from "#lib/assets/favicon.svg";
     import Logo from "#lib/assets/Logo.svg";
+    import {onMount} from 'svelte';
 
     let { children, data } = $props();
     let audio = $state();
-    let paused = $state(false);
-    let volume = $state(0.0);
-    let lastVolume = 0.4;
+    let paused = $state(true);
+    // svelte-ignore state_referenced_locally
+    let volume = $state(data.garsas);
+    // svelte-ignore state_referenced_locally
+    let lastVolume = data.garsas > 0 ? data.garsas : 0.2;
+
+    const METAI = 60 * 60 *24 * 365;
+
+    function issaugotiGarsa(){
+        document.cookie = `garsas=${volume}; Max-Age=${METAI}; Path=/; SameSite=Lax `;
+    }
 
     let isOpen = $state(false);
 
@@ -18,7 +27,19 @@
         } else {
             volume = lastVolume || 0.4;
         }
+        issaugotiGarsa();
     }
+
+    onMount(() => {
+    const start = (e) => {
+
+        if (e.target.closest?.('[data-player]')) return;
+        if (paused) audio.play().catch(() => {});
+    };
+    window.addEventListener('pointerdown', start, { once: true });
+    window.addEventListener('keydown', start, { once: true });
+});
+
 </script>
 
 <audio src="/sestasispojutis.mp3" loop bind:this={audio} bind:paused bind:volume
@@ -219,6 +240,7 @@
                     max="1"
                     step="0.01"
                     bind:value={volume}
+                    onchange={issaugotiGarsa}
                     class="w-24 accent-purple-500"
                     aria-label="garsas"
                 />

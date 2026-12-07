@@ -10,20 +10,24 @@ export const actions = {
     default:async ({request}) => {
         const data = await request.formData();
 		const name = data.get('name')?.toString().trim();
-		const email = data.get('email')?.toString().trim().toLowerCase();
+		const username = data.get('username')?.toString().trim().toLowerCase();
         const password = data.get('password')?.toString();
         const DOB = data.get('DOB')?.toString();
 
-        if (!name || !email || !password || !DOB){
-            return fail(400, {error: 'Visi laukai privalomi', name, email});
+        if (!name || !username || !password || !DOB){
+            return fail(400, {error: 'Visi laukai privalomi', name, username});
+        }
+
+        if (!/^[a-z0-9_.]{3,30}$/.test(username)) {
+        return fail(400, { error: 'Vartotojo vardas: 3–30 simbolių, tik raidės a–z, skaičiai, _ ir .', name, username });
         }
 
         if (password.length < 8){
-            return fail(400, {error: 'Slaptazodis per trumpas', name, email})
+            return fail(400, {error: 'Slaptazodis per trumpas', name, username})
         }
 
         if(!DOB || !/^\d{4}-\d{2}-\d{2}$/.test(DOB)){
-            return fail(400, {error: 'Neteisinga gimimo data', name, email})
+            return fail(400, {error: 'Neteisinga gimimo data', name, username})
         }
         const dobDate = new Date(DOB + 'T00:00:00Z');
 
@@ -33,19 +37,19 @@ export const actions = {
             dobDate.toISOString().slice(0,10) !== DOB ||
             dobDate < new Date('1900-01-01T00:00:00Z'))
             {
-            return fail(400, {error: 'Neteisinga gimimo data',name, email});
+            return fail(400, {error: 'Neteisinga gimimo data',name, username});
         }
 
         const passwordHash = await argon2.hash(password, { type: argon2.argon2id })
 
         const zodiac = await zodiacByName(getZodiac(dobDate));
-        if (!zodiac) return fail(500, { error: 'Nepavyko nustatyti zodiako ženklo.', name, email });
+        if (!zodiac) return fail(500, { error: 'Nepavyko nustatyti zodiako ženklo.', name, username });
 
 
         try {
             await db.collection('users').insertOne({
                 name,
-                email,
+                username,
                 passwordHash,
                 zodiacId: zodiac._id,
                 role: 'user',
@@ -54,7 +58,7 @@ export const actions = {
         } catch (err) {
             // @ts-ignore
             if (err.code === 11000) {
-                return fail(400, {error: 'That email is already registered', name, email});
+                return fail(400, {error: 'Toks vartotojo vardas jau registruotas', name, username});
             }
             throw err;
         }

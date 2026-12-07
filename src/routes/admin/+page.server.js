@@ -150,7 +150,7 @@ export async function load({ url, locals }){
 
 
 	const users = await db.collection('users')
-		.find({}, {projection: { name: 1, email: 1, zodiacId: 1, role: 1}})
+		.find({}, {projection: { name: 1, username: 1, zodiacId: 1, role: 1}})
 		.sort( {createdAt: -1})
 		.toArray();
 
@@ -184,7 +184,7 @@ export async function load({ url, locals }){
 		users: users.map((u) => ({
 			id: String(u._id),
 			name: u.name,
-			email: u.email,
+			username: u.username,
 			zodiac: nameOf(u.zodiacId),
 			role: u.role ?? 'user'
 		}))

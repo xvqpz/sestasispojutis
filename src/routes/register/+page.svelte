@@ -3,6 +3,10 @@
 	let {form} =$props();
 </script>
 
+<svelte:head>
+	<title>Registruotis | Šeštasis pojūtis</title>
+</svelte:head>
+
 <form method="POST" class="card">
 	{#if form?.error}
 	<p class="text-red-400 text-sm mb-4">{form.error}</p>

@@ -3,7 +3,9 @@
     let {data} = $props();
 </script>
 
-
+<svelte:head>
+	<title>Profilis | Šeštasis pojūtis</title>
+</svelte:head>
 
 
 <div class="bg-[#292437] max-w-md mx-auto mt-3 p-2 rounded-xl text-[#F8F5F0]">

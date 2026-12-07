@@ -19,7 +19,9 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
   });
 </script>
 
-
+<svelte:head>
+	<title>Pagrindinis | Šeštasis pojūtis</title>
+</svelte:head>
 
 
 <div class="max-w-6xl mx-auto  px-8 pb-16">

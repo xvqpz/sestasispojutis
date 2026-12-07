@@ -7,6 +7,11 @@
 
 </script>
 
+<svelte:head>
+	<title>Administatoriaus režimas | Šeštasis pojūtis</title>
+</svelte:head>
+
+
 {#snippet editForm(p)}
 <form method="POST" action="?/update" class="flex flex-col gap-2 flex-1"
 		use:enhance={() => async ({ result, update }) => {

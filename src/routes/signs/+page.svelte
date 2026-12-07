@@ -14,6 +14,10 @@
     });
 </script>
 
+<svelte:head>
+	<title>Zodiako ženklai | Šeštasis pojūtis</title>
+</svelte:head>
+
 {#snippet votes(s)}
     {#if s.id}
         <form method="POST" action="{voteAction}" use:enhance class="flex gap-4 mt-2">

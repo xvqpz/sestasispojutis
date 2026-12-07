@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-	<title>Apie – Šeštasis pojūtis</title>
+	<title>Apie | Šeštasis pojūtis</title>
 </svelte:head>
 
 <div class="max-w-4xl mx-auto px-4 md:px-8 pb-16 flex flex-col gap-8">

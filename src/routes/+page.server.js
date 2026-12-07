@@ -1,6 +1,5 @@
 import { db } from "#lib/server/db.js";
 import {fail} from '@sveltejs/kit';
-import {uniqueSigns} from '#lib/zodiac.js';
 import { zodiacByName } from "#lib/server/zodiac_helper.js";
 
 

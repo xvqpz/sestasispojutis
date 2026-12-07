@@ -50,7 +50,7 @@ export const actions = {
 publish: async ({locals}) => {
 	requireAdmin(locals);
 	const res = await db.collection('messages').updateMany(
-		{status: 'draft'},
+		{status: 'draft', date: {$type: 'date'}},
 		{$set: { status: 'published', publishedAt: new Date() } }
 	);
 	return {published: res.modifiedCount};

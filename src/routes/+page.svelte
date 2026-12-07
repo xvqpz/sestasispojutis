@@ -88,7 +88,7 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
     <div class="infocard items-start min-h-30">
       <div>
         <span class="minitext">{dailySign.date}</span>
-        <p class="font-[DM+Sans] text-[#73608E] text-xl md:text-left max-w-40 wrap-anywhere">{dailySign.content}</p>
+        <p class="font-[DM+Sans] text-[#73608E] text-xl md:text-left max-w-80 wrap-anywhere">{dailySign.content}</p>
       </div>
       <div>
         <h2 class="font-['Cormorant_SC'] text-4xl font-normal tracking-wide text-[#292437]">

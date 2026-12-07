@@ -11,7 +11,7 @@
 		<h1 class="signheader">Apie projektą</h1>
 		<p class="font-[DM+Sans] text-black text-lg">
 			Šeštasis pojūtis - mistinė kasdienių horoskopų svetainė. Orakulas kiekvienai dienai paruošia
-			prognozes visiems dvylikai zodiako ženklų, kad jūs būtumet pasiruošę dienos nuotykiams.
+			prognozes visiems dvylikai zodiako ženklų, kad jūs būtumetE pasiruošę dienos nuotykiams.
 		</p>
 	</section>
 
@@ -68,7 +68,7 @@
                             Mėnulio fazių vaizdai (0-7)
 							</td>
 							<td class="py-2 pr-4"> <a href="https://commons.wikimedia.org/wiki/User:JayTanner/lunar-near-side-phase-set" class="underline cursor-pointer">Jay Tanner, 2014 (Wikimedia Commons)</a> </td>
-							<td class="py-2 pr-4"> <a href="https://creativecommons.org/licenses/by/4.0/" class="underline cursor-pointer">CC BY-SA 3.0</a></td>
+							<td class="py-2 pr-4"> <a href="https://creativecommons.org/licenses/by-sa/3.0/" class="underline cursor-pointer">CC BY-SA 3.0</a></td>
 							<td class="py-2">Pradžios puslapis - mėnulio fazės kortelė (pervadinti failai, vaizdai priartinti)</td>
 						</tr>
                             <tr class="border-b border-gray-300 align-top">
@@ -77,7 +77,7 @@
 							</td>
 							<td class="py-2 pr-4"> BJG, komandos narys </td>
 							<td class="py-2 pr-4"> Originalus kūrinys šiam projektui </td>
-							<td class="py-2">Navigacijos menių logotipas</td>
+							<td class="py-2">Navigacijos meniu logotipas</td>
 						</tr>
                         <tr class="border-b border-gray-300 align-top">
 							<td class="py-2 pr-4">
@@ -85,7 +85,7 @@
 							</td>
 							<td class="py-2 pr-4"> BJG, komandos narys </td>
 							<td class="py-2 pr-4"> Originalus kūrinys šiam projektui </td>
-							<td class="py-2">Pagrindio puslapio foninė nuotrauka</td>
+							<td class="py-2">Pagrindinio puslapio foninė nuotrauka</td>
 						</tr>
                         <tr class="border-b border-gray-300 align-top">
 							<td class="py-2 pr-4">
@@ -125,7 +125,7 @@
 							<td class="py-2 pr-4">
                                Font Awesome Free 6.5.2
 							</td>
-							<td class="py-2 pr-4">  <a href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" class="underline cursor-pointer"> Fonticons, Inc. </a>  </td>
+							<td class="py-2 pr-4">  <a href="https://fontawesome.com/license/free" class="underline cursor-pointer"> Fonticons, Inc. </a>  </td>
 							<td class="py-2 pr-4"><a href="https://creativecommons.org/licenses/by/4.0/" class= "underline cursor-pointer">CC BY 4.0</a>  </td>
 							<td class="py-2"> Up ir Down ikoneles</td>
 						</tr>
@@ -135,7 +135,7 @@
 							</td>
 							<td class="py-2 pr-4">  <a href="https://lucide.dev/" class="underline cursor-pointer"> Lucide Contributors </a>  </td>
 							<td class="py-2 pr-4"><a href="https://lucide.dev/license" class= "underline cursor-pointer">ISC</a>  </td>
-							<td class="py-2"> Garso ir editinimo ikonos</td>
+							<td class="py-2"> Garso ir redagavimo ikonos</td>
 						</tr>
 				</tbody>
 			</table>

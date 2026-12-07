@@ -48,7 +48,7 @@
 	{#if form?.error}
 		<p class="text-red-400 text-sm mb-4">{form.error}</p>
 	{/if}
-	{#if form?.success}
+	{#if form?.saved}
 		<p class="text-green-400 text-sm mb-4">Išsaugota!</p>
 	{/if}
 

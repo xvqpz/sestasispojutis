@@ -19,7 +19,7 @@ const nextIndex = $derived(moonPhase.index !== undefined ? (moonPhase.index + 1)
   });
 </script>
 
-<p>{data.status}</p>
+
 
 
 <div class="max-w-6xl mx-auto  px-8 pb-16">

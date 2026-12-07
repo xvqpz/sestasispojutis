@@ -26,8 +26,12 @@ export const actions = {
         return fail(400, { error: 'Vartotojo vardas: 3–30 simbolių, tik raidės a–z, skaičiai, _ ir .', name, username });
         }
 
-        if (password.length < 8){
+        if (password.length < 15){
             return fail(400, {error: 'Slaptazodis per trumpas', name, username})
+        }
+
+        if (password.length > 100){
+            return fail(400, {error: 'Slaptažodis per ilgas', name, username})
         }
 
         if(!DOB || !/^\d{4}-\d{2}-\d{2}$/.test(DOB)){

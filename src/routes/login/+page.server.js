@@ -25,7 +25,6 @@ export const actions = {
             return fail(400, {error: 'Neteisingas slaptazodis, arba vartotojas neegzistuoja.'})
         }
 
-        console.log('logged in');
         const token = randomBytes(32).toString('hex');
         const tokenHash = createHash('sha256').update(token).digest('hex');
 

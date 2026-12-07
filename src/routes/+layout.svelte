@@ -257,7 +257,8 @@
 <footer class="bg-slate-900 text-slate-300 p-6 print:hidden">
     <div class="max-w-6xl mx-auto flex justify-center items-center gap-4">
         <p class="text-sm text-center">
-            &copy; {new Date().getFullYear()} Šeštasis pojūtis.
+            &copy; {new Date().getFullYear()} Šeštasis pojūtis. Autoriai: AE, AK, BJG.
+            Kontaktai: <a href="mailto:grusaitispovilas@gmail.com" class="underline hover:text-[#d6a4ff]">grusaitispovilas@gmail.com</a>
         </p>
     </div>
 </footer>

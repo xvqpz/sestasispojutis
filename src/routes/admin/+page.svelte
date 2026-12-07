@@ -24,7 +24,7 @@
 			<select name="zodiac" value={p.zodiac} class="px-3 py-1.5 rounded-lg bg-slate-700 text-sm">
 				{#each data.zodiacs as z}<option value={z}>{z}</option>{/each}
 			</select>
-			<input type="date" name="date" value={p.date ?? ''} class="px-3 py-1.5 rounded-lg bg-slate-700 text-sm" />
+			<input type="date" name="date" value={p.date ?? ''} class="px-3 py-1.5 rounded-lg bg-slate-700 text-sm required:" />
 		</div>
 
 		<textarea name="about" rows="4" maxlength="500" value={p.about}

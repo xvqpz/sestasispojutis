@@ -1,7 +1,7 @@
 <script>
     import "./layout.css";
     import favicon from "#lib/assets/favicon.svg";
-    import Logo from "#lib/assets/logo.svg";
+    import Logo from "#lib/assets/Logo.svg";
 
     let { children, data } = $props();
     let audio = $state();
@@ -28,15 +28,15 @@
     <link rel="icon" href={favicon} />
 </svelte:head>
 
-<header class="bg-[#10002B] text-[#F8F5F0] p-4 shadow-md print:hidden">
-    <nav class="max-w-6xl mx-auto flex justify-between items-center">
+<header class="bg-[#10002B] text-[#F8F5F0] p-4 shadow-md print:hidden ">
+    <nav class="max-w-6xl mx-auto flex flex-wrap justify-between items-center">
         <a
             href="/"
-            class="inline-flex items-center justify-center p-2.5 rounded-xl transition"
+            class="inline-flex items-center justify-center p-2.5 rounded-xl transition shrink-0"
         >
-            <img src={Logo} alt="Logo" class="max-w-full" /></a
+            <img src={Logo} alt="Logo" class="w-36 md:w-auto max-w-full" /></a
         >
-        <div class="flex items-center gap-4">
+        <div class="flex flex-wrap items-center gap-1 md:gap-4">
             <!-- NUORODOS MATOMOS VISADA NET JEI NERA PRISIJUNGTA -->
             <a href="/signs" class="hover:text-[#d6a4ff] px-4 py-2">Zodiako ženklai</a
             >

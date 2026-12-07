@@ -1,5 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db.js';
+import { getAllZodiacs } from '#lib/server/zodiac_helper.js';
+
 
 
 export async function load({ locals }){
@@ -19,7 +21,7 @@ export async function load({ locals }){
         about: m.about || '-'
     }));
 
-    const summary = (await getZodiacs()).map((z) => z.name).map((sign) => {
+    const summary = (await getAllZodiacs()).map((z) => z.name).map((sign) => {
         const mine = messages.filter((m) => m.zodiac === sign);
         const drafts = mine.filter((m) => m.status === 'Juodraštis').length;
         return { sign, published: mine.length - drafts, drafts, total: mine.length };

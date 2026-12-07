@@ -5,28 +5,79 @@ import { getAllZodiacs } from '#lib/server/zodiac_helper.js';
 
 
 
+const isDay = (s) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s ?? '')) return false;
+    const d = new Date(s + 'T00:00:00Z');
+    return !isNaN(d) && d.toISOString().slice(0, 10) === s;
+};
+
+
+function votesOf(d, uid) {
+    return {
+        id: d._id.toString(),
+        description: d.about,
+        up: d.upvoters?.length ?? 0,
+        down: d.downvoters?.length ?? 0,
+        myVote: d.upvoters?.some((v) => String(v) === uid) ? 'up'
+              : d.downvoters?.some((v) => String(v) === uid) ? 'down' : null
+    }; 
+}
+
 
 export async function load({ locals, url }) {
     const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Vilnius' });
+    const uid = locals.user ? String(locals.user._id) : null;
+    const zodiacs = await getAllZodiacs();
+
+
+
+
+
+
+        const filters = {
+        zodiac: url.searchParams.get('zodiac') || '',
+        from: url.searchParams.get('from') || '',
+        to: url.searchParams.get('to') || '',
+    };
+        const filtering = Boolean(filters.zodiac || filters.from || filters.to );
+        let results = null;
+
+        if(filtering){
+            const match = { status: 'published', date: {$lte: new Date(todayStr+ 'T00:00:00Z') } };
+            if (isDay(filters.from)) match.date.$gte = new Date(filters.from + 'T00:00:00Z');
+            if (isDay(filters.to) && filters.to < todayStr) match.date.$lte = new Date(filters.to + 'T00:00:00Z');
+
+            const pipeline = [
+                {$match: match},
+                {$lookup: {from: 'zodiacs', localField: 'zodiacId', foreignField: '_id', as: 'zodiac'}},
+                {$unwind: '$zodiac'}
+            ];
+
+            if(filters.zodiac) pipeline.push({$match: {'zodiac.name': filters.zodiac}});
+             pipeline.push({ $sort: { date: -1, 'zodiac.order': 1 } }, { $limit: 100 });
+             const found = await db.collection('messages').aggregate(pipeline).toArray();
+        results = found.map((d) => ({
+            name: d.zodiac.name,
+            date: d.date.toISOString().slice(0, 10),
+            ...votesOf(d, uid)
+        }));
+        }
+
 
     const param = url.searchParams.get('date');
-    let selected = todayStr;
-    if (param && /^\d{4}-\d{2}-\d{2}$/.test(param) && param <= todayStr) {
-        const d = new Date(param + 'T00:00:00Z');
-        if (!isNaN(d) && d.toISOString().slice(0, 10) === param) selected = param;
-    }
+    const selected = isDay(param) && param <= todayStr ? param : todayStr;
+
 
     
 
     const day = new Date(selected + 'T00:00:00Z');
-    const uid = locals.user ? String(locals.user._id) : null;
+  
 
     const docs = await db
         .collection('messages')
         .find({date: day, status: 'published' })
         .sort({createdAt: -1})
         .toArray();
-    console.log('signs:', day, docs.length, docs.map((d) => d.zodiacId));
     const byZodiac = new Map();
     for (const d of docs) {
         const key = String(d.zodiacId);
@@ -60,7 +111,10 @@ export async function load({ locals, url }) {
         date: selected,
         today: todayStr,
         mine: list.find((s) => s.zid === mine) ?? null,
-        others: list.filter((s) => s.zid !== mine)
+        others: list.filter((s) => s.zid !== mine),
+        zodiacs: zodiacs.map((z) => z.name),
+        filters,
+        results
     };
 }
 
